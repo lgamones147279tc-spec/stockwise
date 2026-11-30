@@ -3,49 +3,27 @@
 namespace App\Http\Controllers;
 
 use App\Models\Product;
+use App\Models\Category;
+use App\Models\Supplier;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\Rule;
 
 class ProductController extends Controller
 {
     // Display all products
-    public function index(Request $request)
+    public function index()
     {
-        $search = $request->input('search');
-        $category = $request->input('category');
-
         $products = Product::with(['category', 'supplier'])
-            ->when($search, function ($query, $search) {
-                $query->where(function ($q) use ($search) {
-                    $q->where('product_name', 'like', "%{$search}%")
-                      ->orWhere('product_code', 'like', "%{$search}%");
-                });
-            })
-            ->when($category, function ($query, $category) {
-                $query->where('category_id', $category);
-            })
             ->latest()
-            ->paginate(10)
-            ->withQueryString();
+            ->paginate(10);
 
-        $categories = DB::table('categories')
-            ->orderBy('category_name')
-            ->get();
-
-        return view('products.index', compact(
-            'products',
-            'categories',
-            'search',
-            'category'
-        ));
+        return view('products.index', compact('products'));
     }
 
-    // Display add product form
+    // Show create product form
     public function create()
     {
-        $categories = DB::table('categories')->orderBy('category_name')->get();
-        $suppliers = DB::table('suppliers')->orderBy('supplier_name')->get();
+        $categories = Category::all();
+        $suppliers = Supplier::all();
 
         return view('products.create', compact('categories', 'suppliers'));
     }
@@ -54,28 +32,37 @@ class ProductController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'product_code' => ['required', 'string', 'max:50', 'unique:products,product_code'],
-            'product_name' => ['required', 'string', 'max:255'],
-            'category_id' => ['nullable', 'exists:categories,id'],
-            'supplier_id' => ['nullable', 'exists:suppliers,id'],
-            'description' => ['nullable', 'string'],
-            'purchase_price' => ['required', 'numeric', 'min:0'],
-            'selling_price' => ['required', 'numeric', 'min:0'],
-            'stock_quantity' => ['required', 'integer', 'min:0'],
-            'minimum_stock' => ['required', 'integer', 'min:0'],
+            'product_code' => 'required|string|max:255|unique:products,product_code',
+            'product_name' => 'required|string|max:255',
+            'category_id' => 'required|exists:categories,id',
+            'supplier_id' => 'required|exists:suppliers,id',
+            'purchase_price' => 'required|numeric|min:0',
+            'selling_price' => 'required|numeric|min:0',
+            'stock_quantity' => 'required|integer|min:0',
+            'minimum_stock' => 'required|integer|min:0',
+            'description' => 'nullable|string',
         ]);
 
         Product::create($validated);
 
-        return redirect()->route('products.index')
+        return redirect()
+            ->route('products.index')
             ->with('success', 'Product added successfully!');
     }
 
-    // Display edit form
+    // Display a specific product
+    public function show(Product $product)
+    {
+        $product->load(['category', 'supplier']);
+
+        return view('products.show', compact('product'));
+    }
+
+    // Show edit product form
     public function edit(Product $product)
     {
-        $categories = DB::table('categories')->orderBy('category_name')->get();
-        $suppliers = DB::table('suppliers')->orderBy('supplier_name')->get();
+        $categories = Category::all();
+        $suppliers = Supplier::all();
 
         return view('products.edit', compact(
             'product',
@@ -88,49 +75,38 @@ class ProductController extends Controller
     public function update(Request $request, Product $product)
     {
         $validated = $request->validate([
-            'product_code' => [
-                'required',
-                'string',
-                'max:50',
-                Rule::unique('products', 'product_code')->ignore($product->id),
-            ],
-            'product_name' => ['required', 'string', 'max:255'],
-            'category_id' => ['nullable', 'exists:categories,id'],
-            'supplier_id' => ['nullable', 'exists:suppliers,id'],
-            'description' => ['nullable', 'string'],
-            'purchase_price' => ['required', 'numeric', 'min:0'],
-            'selling_price' => ['required', 'numeric', 'min:0'],
-            'stock_quantity' => ['required', 'integer', 'min:0'],
-            'minimum_stock' => ['required', 'integer', 'min:0'],
+            'product_code' => 'required|string|max:255|unique:products,product_code,' . $product->id,
+            'product_name' => 'required|string|max:255',
+            'category_id' => 'required|exists:categories,id',
+            'supplier_id' => 'required|exists:suppliers,id',
+            'purchase_price' => 'required|numeric|min:0',
+            'selling_price' => 'required|numeric|min:0',
+            'stock_quantity' => 'required|integer|min:0',
+            'minimum_stock' => 'required|integer|min:0',
+            'description' => 'nullable|string',
         ]);
 
         $product->update($validated);
 
-        return redirect()->route('products.index')
+        return redirect()
+            ->route('products.index')
             ->with('success', 'Product updated successfully!');
     }
 
     // Delete product
-    public function destroy(Product $product)
-    {
-        $hasTransactions = DB::table('stock_transactions')
-            ->where('product_id', $product->id)
-            ->exists();
+    public function destroy($id)
+{
+    $product = Product::findOrFail($id);
 
-        $hasSales = DB::table('sale_items')
-            ->where('product_id', $product->id)
-            ->exists();
-
-        if ($hasTransactions || $hasSales) {
-            return back()->with(
-                'error',
-                'This product cannot be deleted because it has transaction or sales records.'
-            );
-        }
-
-        $product->delete();
-
+    // Check if the product has stock transactions
+    if ($product->stockTransactions()->exists()) {
         return redirect()->route('products.index')
-            ->with('success', 'Product deleted successfully!');
+            ->with('error', 'Cannot delete this product because it has existing stock transactions.');
     }
+
+    $product->delete();
+
+    return redirect()->route('products.index')
+        ->with('success', 'Product deleted successfully!');
+}
 }
