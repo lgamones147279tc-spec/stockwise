@@ -274,22 +274,27 @@
 
         <nav class="menu">
 
+            {{-- Dashboard --}}
             <a href="{{ route('dashboard') }}"
                class="{{ request()->routeIs('dashboard') ? 'active' : '' }}">
                 Dashboard
             </a>
 
+            {{-- Products --}}
             <a href="{{ route('products.index') }}"
                class="{{ request()->routeIs('products.*') ? 'active' : '' }}">
                 Products
             </a>
 
+            {{-- Categories --}}
             <a href="{{ route('categories.index') }}"
                class="{{ request()->routeIs('categories.*') ? 'active' : '' }}">
                 Categories
             </a>
 
-            <a href="#">
+            {{-- Suppliers --}}
+            <a href="{{ route('suppliers.index') }}"
+               class="{{ request()->routeIs('suppliers.*') ? 'active' : '' }}">
                 Suppliers
             </a>
 

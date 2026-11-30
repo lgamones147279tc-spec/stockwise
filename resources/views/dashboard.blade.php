@@ -19,13 +19,18 @@
             color: #1e293b;
         }
 
+        /* SIDEBAR */
         .sidebar {
             position: fixed;
+            top: 0;
+            left: 0;
             width: 245px;
             height: 100vh;
             background: #1e3a5f;
             color: white;
             padding: 25px 18px;
+            overflow-y: auto;
+            z-index: 1000;
         }
 
         .brand {
@@ -44,6 +49,7 @@
             font-size: 11px;
             margin: 20px 10px 12px;
             text-transform: uppercase;
+            letter-spacing: 1px;
         }
 
         .menu a {
@@ -54,6 +60,8 @@
             text-decoration: none;
             border-radius: 7px;
             font-size: 14px;
+            transition: 0.2s;
+            cursor: pointer;
         }
 
         .menu a.active,
@@ -62,11 +70,31 @@
             color: white;
         }
 
+        .logout {
+            width: 100%;
+            background: #f59e0b;
+            color: #1e293b;
+            padding: 12px;
+            border: none;
+            border-radius: 7px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 25px;
+        }
+
+        .logout:hover {
+            background: #d97706;
+            color: white;
+        }
+
+        /* MAIN CONTENT */
         .main {
             margin-left: 245px;
             padding: 30px;
+            min-height: 100vh;
         }
 
+        /* HEADER */
         .topbar {
             display: flex;
             justify-content: space-between;
@@ -90,8 +118,10 @@
             padding: 12px 18px;
             border-radius: 8px;
             font-size: 14px;
+            box-shadow: 0 2px 8px rgba(0,0,0,.04);
         }
 
+        /* STATISTICS CARDS */
         .cards {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
@@ -114,13 +144,26 @@
 
         .card h2 {
             font-size: 27px;
+            overflow-wrap: anywhere;
         }
 
-        .blue { border-left: 4px solid #3b82f6; }
-        .purple { border-left: 4px solid #8b5cf6; }
-        .green { border-left: 4px solid #10b981; }
-        .orange { border-left: 4px solid #f59e0b; }
+        .blue {
+            border-left: 4px solid #3b82f6;
+        }
 
+        .purple {
+            border-left: 4px solid #8b5cf6;
+        }
+
+        .green {
+            border-left: 4px solid #10b981;
+        }
+
+        .orange {
+            border-left: 4px solid #f59e0b;
+        }
+
+        /* DASHBOARD TABLES */
         .content-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -133,6 +176,7 @@
             border-radius: 10px;
             margin-bottom: 20px;
             overflow-x: auto;
+            box-shadow: 0 2px 8px rgba(0,0,0,.04);
         }
 
         .panel h3 {
@@ -173,19 +217,15 @@
             padding: 20px;
         }
 
-        .logout {
-            width: 100%;
-            background: #f59e0b;
-            color: #1e293b;
-            padding: 12px;
-            border: none;
-            border-radius: 7px;
-            cursor: pointer;
-            font-weight: bold;
-            margin-top: 25px;
+        .footer {
+            text-align: center;
+            color: #94a3b8;
+            font-size: 12px;
+            padding: 20px 0;
         }
 
-        @media(max-width: 1000px) {
+        /* RESPONSIVE */
+        @media(max-width: 1100px) {
             .cards {
                 grid-template-columns: repeat(2, 1fr);
             }
@@ -197,7 +237,7 @@
 
         @media(max-width: 650px) {
             .sidebar {
-                position: static;
+                position: relative;
                 width: 100%;
                 height: auto;
             }
@@ -225,6 +265,7 @@
 
 <body>
 
+    <!-- SIDEBAR -->
     <aside class="sidebar">
 
         <div class="brand">
@@ -234,46 +275,74 @@
         <div class="menu-title">Main Menu</div>
 
         <nav class="menu">
-    <a href="{{ route('dashboard') }}" class="active">
-        Dashboard
-    </a>
 
-    <a href="{{ route('products.index') }}">Products</a>
-    <a href="{{ route('categories.index') }}">Categories</a>
-    <a href="#" title="Coming soon">Suppliers</a>
+            <!-- Dashboard -->
+            <a href="{{ route('dashboard') }}"
+               class="{{ request()->routeIs('dashboard') ? 'active' : '' }}">
+                Dashboard
+            </a>
 
-    <div class="menu-title">Inventory</div>
+            <!-- Products -->
+            <a href="{{ route('products.index') }}"
+               class="{{ request()->routeIs('products.*') ? 'active' : '' }}">
+                Products
+            </a>
 
-    <a href="#" title="Coming soon">Stock In</a>
-    <a href="#" title="Coming soon">Stock Out</a>
-    <a href="#" title="Coming soon">Stock History</a>
+            <!-- Categories -->
+            <a href="{{ route('categories.index') }}"
+               class="{{ request()->routeIs('categories.*') ? 'active' : '' }}">
+                Categories
+            </a>
 
-    <div class="menu-title">Management</div>
+            <!-- Suppliers -->
+            <a href="{{ route('suppliers.index') }}"
+               class="{{ request()->routeIs('suppliers.*') ? 'active' : '' }}">
+                Suppliers
+            </a>
 
-    <a href="#" title="Coming soon">Sales</a>
-    <a href="#" title="Coming soon">Reports</a>
-</nav>
+            <div class="menu-title">Inventory</div>
 
+            <a href="#" title="Coming soon">Stock In</a>
+            <a href="#" title="Coming soon">Stock Out</a>
+            <a href="#" title="Coming soon">Stock History</a>
+
+            <div class="menu-title">Management</div>
+
+            <a href="#" title="Coming soon">Sales</a>
+            <a href="#" title="Coming soon">Reports</a>
+
+        </nav>
+
+        <!-- LOGOUT -->
         <form action="{{ route('logout') }}" method="POST">
             @csrf
-            <button class="logout" type="submit">Logout</button>
+
+            <button class="logout" type="submit">
+                Logout
+            </button>
         </form>
 
     </aside>
 
+    <!-- MAIN CONTENT -->
     <main class="main">
 
+        <!-- TOP BAR -->
         <header class="topbar">
+
             <div>
                 <h1>Dashboard</h1>
                 <p>Welcome to your StockWise inventory system.</p>
             </div>
 
             <div class="admin">
-                Administrator: {{ Auth::user()->name }}
+                {{ ucfirst(Auth::user()->role) }}:
+                {{ Auth::user()->name }}
             </div>
+
         </header>
 
+        <!-- STATISTICS CARDS -->
         <section class="cards">
 
             <div class="card blue">
@@ -298,23 +367,31 @@
 
         </section>
 
+        <!-- FINANCIAL CARDS -->
         <section class="cards">
 
             <div class="card green">
                 <p>Total Sales Revenue</p>
-                <h2>₱{{ number_format($salesAmount, 2) }}</h2>
+                <h2>
+                    ₱{{ number_format($salesAmount, 2) }}
+                </h2>
             </div>
 
             <div class="card blue">
                 <p>Inventory Value (Cost)</p>
-                <h2>₱{{ number_format($inventoryValue, 2) }}</h2>
+                <h2>
+                    ₱{{ number_format($inventoryValue, 2) }}
+                </h2>
             </div>
 
         </section>
 
+        <!-- DASHBOARD TABLES -->
         <section class="content-grid">
 
+            <!-- LOW STOCK -->
             <div class="panel">
+
                 <h3>Low Stock Alerts</h3>
 
                 <table>
@@ -327,28 +404,43 @@
                     </thead>
 
                     <tbody>
+
                         @forelse($lowStockProducts as $product)
+
                             <tr>
-                                <td>{{ $product->product_name }}</td>
+                                <td>
+                                    {{ $product->product_name }}
+                                </td>
+
                                 <td>
                                     <span class="badge">
                                         {{ $product->stock_quantity }}
                                     </span>
                                 </td>
-                                <td>{{ $product->minimum_stock }}</td>
+
+                                <td>
+                                    {{ $product->minimum_stock }}
+                                </td>
                             </tr>
+
                         @empty
+
                             <tr>
                                 <td colspan="3" class="empty">
                                     No low stock products found.
                                 </td>
                             </tr>
+
                         @endforelse
+
                     </tbody>
                 </table>
+
             </div>
 
+            <!-- RECENT SALES -->
             <div class="panel">
+
                 <h3>Recent Sales</h3>
 
                 <table>
@@ -361,26 +453,45 @@
                     </thead>
 
                     <tbody>
+
                         @forelse($recentSales as $sale)
+
                             <tr>
-                                <td>{{ $sale->invoice_number }}</td>
-                                <td>{{ $sale->customer_name ?? 'Walk-in' }}</td>
+                                <td>
+                                    {{ $sale->invoice_number }}
+                                </td>
+
+                                <td>
+                                    {{ $sale->customer_name ?? 'Walk-in' }}
+                                </td>
+
                                 <td>
                                     ₱{{ number_format($sale->total_amount, 2) }}
                                 </td>
                             </tr>
+
                         @empty
+
                             <tr>
                                 <td colspan="3" class="empty">
                                     No sales recorded yet.
                                 </td>
                             </tr>
+
                         @endforelse
+
                     </tbody>
                 </table>
+
             </div>
 
         </section>
+
+        <!-- FOOTER -->
+        <footer class="footer">
+            © {{ date('Y') }} StockWise Inventory System.
+            All rights reserved.
+        </footer>
 
     </main>
 
