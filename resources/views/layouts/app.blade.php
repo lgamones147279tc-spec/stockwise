@@ -19,13 +19,18 @@
             color: #1e293b;
         }
 
+        /* SIDEBAR */
         .sidebar {
             position: fixed;
+            top: 0;
+            left: 0;
             width: 245px;
             height: 100vh;
             background: #1e3a5f;
             color: white;
             padding: 25px 18px;
+            overflow-y: auto;
+            z-index: 1000;
         }
 
         .brand {
@@ -44,6 +49,7 @@
             font-size: 11px;
             margin: 20px 10px 12px;
             text-transform: uppercase;
+            letter-spacing: 1px;
         }
 
         .menu a {
@@ -54,6 +60,7 @@
             text-decoration: none;
             border-radius: 7px;
             font-size: 14px;
+            transition: 0.2s;
         }
 
         .menu a:hover,
@@ -74,17 +81,25 @@
             margin-top: 25px;
         }
 
+        .logout:hover {
+            background: #d97706;
+        }
+
+        /* MAIN CONTENT */
         .main {
             margin-left: 245px;
             padding: 30px;
+            min-height: 100vh;
         }
 
+        /* HEADER */
         .header {
             display: flex;
             justify-content: space-between;
             align-items: center;
             margin-bottom: 25px;
             gap: 15px;
+            flex-wrap: wrap;
         }
 
         .header h1 {
@@ -104,6 +119,7 @@
             font-size: 14px;
         }
 
+        /* CARDS */
         .card {
             background: white;
             padding: 25px;
@@ -111,6 +127,7 @@
             box-shadow: 0 2px 8px rgba(0,0,0,.04);
         }
 
+        /* FORMS */
         .form-control,
         .form-select {
             width: 100%;
@@ -173,6 +190,7 @@
             align-items: center;
         }
 
+        /* BUTTONS */
         .btn {
             display: inline-block;
             padding: 12px 18px;
@@ -197,6 +215,7 @@
             color: #334155;
         }
 
+        /* ALERTS */
         .alert {
             padding: 13px;
             border-radius: 7px;
@@ -219,9 +238,10 @@
             font-size: 12px;
         }
 
+        /* MOBILE RESPONSIVE */
         @media(max-width: 650px) {
             .sidebar {
-                position: static;
+                position: relative;
                 width: 100%;
                 height: auto;
             }
@@ -245,6 +265,7 @@
 
 <body>
 
+    {{-- SIDEBAR --}}
     <aside class="sidebar">
 
         <div class="brand">STOCK<span>WISE</span></div>
@@ -252,42 +273,71 @@
         <div class="menu-title">Main Menu</div>
 
         <nav class="menu">
-            <a href="{{ route('dashboard') }}">Dashboard</a>
-            <a href="{{ route('products.index') }}">Products</a>
-            <a href="#">Categories</a>
-            <a href="#">Suppliers</a>
+
+            <a href="{{ route('dashboard') }}"
+               class="{{ request()->routeIs('dashboard') ? 'active' : '' }}">
+                Dashboard
+            </a>
+
+            <a href="{{ route('products.index') }}"
+               class="{{ request()->routeIs('products.*') ? 'active' : '' }}">
+                Products
+            </a>
+
+            <a href="{{ route('categories.index') }}"
+               class="{{ request()->routeIs('categories.*') ? 'active' : '' }}">
+                Categories
+            </a>
+
+            <a href="#">
+                Suppliers
+            </a>
 
             <div class="menu-title">Inventory</div>
+
             <a href="#">Stock In</a>
             <a href="#">Stock Out</a>
             <a href="#">Stock History</a>
 
             <div class="menu-title">Management</div>
+
             <a href="#">Sales</a>
             <a href="#">Reports</a>
+
         </nav>
 
+        {{-- LOGOUT --}}
         <form action="{{ route('logout') }}" method="POST">
             @csrf
-            <button type="submit" class="logout">Logout</button>
+
+            <button type="submit" class="logout">
+                Logout
+            </button>
         </form>
 
     </aside>
 
+    {{-- MAIN CONTENT --}}
     <main class="main">
 
         <header class="header">
+
             <div>
                 <h1>@yield('page-heading', 'StockWise')</h1>
-                <p>@yield('page-description', 'Inventory Management System')</p>
+
+                <p>
+                    @yield('page-description', 'Inventory Management System')
+                </p>
             </div>
 
             <div class="admin">
                 Administrator:
                 {{ Auth::user()->name ?? 'Admin' }}
             </div>
+
         </header>
 
+        {{-- PAGE CONTENT --}}
         @yield('content')
 
     </main>

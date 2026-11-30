@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\DashboardController;
 use Illuminate\Support\Facades\Route;
@@ -24,6 +25,6 @@ Route::middleware('auth')->group(function () {
         ->name('logout');
 
      Route::resource('products', ProductController::class);   
-        
+    Route::resource('categories', CategoryController::class); 
 
 }); 

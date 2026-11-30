@@ -234,25 +234,25 @@
         <div class="menu-title">Main Menu</div>
 
         <nav class="menu">
-            <a href="{{ route('dashboard') }}" class="active">
-                Dashboard
-            </a>
+    <a href="{{ route('dashboard') }}" class="active">
+        Dashboard
+    </a>
 
-            <a href="{{ route('products.index') }}">Products</a>
-            <a href="#" title="Coming soon">Categories</a>
-            <a href="#" title="Coming soon">Suppliers</a>
+    <a href="{{ route('products.index') }}">Products</a>
+    <a href="{{ route('categories.index') }}">Categories</a>
+    <a href="#" title="Coming soon">Suppliers</a>
 
-            <div class="menu-title">Inventory</div>
+    <div class="menu-title">Inventory</div>
 
-            <a href="#" title="Coming soon">Stock In</a>
-            <a href="#" title="Coming soon">Stock Out</a>
-            <a href="#" title="Coming soon">Stock History</a>
+    <a href="#" title="Coming soon">Stock In</a>
+    <a href="#" title="Coming soon">Stock Out</a>
+    <a href="#" title="Coming soon">Stock History</a>
 
-            <div class="menu-title">Management</div>
+    <div class="menu-title">Management</div>
 
-            <a href="#" title="Coming soon">Sales</a>
-            <a href="#" title="Coming soon">Reports</a>
-        </nav>
+    <a href="#" title="Coming soon">Sales</a>
+    <a href="#" title="Coming soon">Reports</a>
+</nav>
 
         <form action="{{ route('logout') }}" method="POST">
             @csrf
