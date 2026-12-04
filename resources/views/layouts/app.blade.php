@@ -341,13 +341,17 @@
             {{-- MANAGEMENT --}}
             <div class="menu-title">Management</div>
 
-            <a href="#">
-                Sales
-            </a>
+           {{-- Sales --}}
+<a href="{{ route('sales.index') }}"
+   class="{{ request()->routeIs('sales.*') ? 'active' : '' }}">
+    Sales
+</a>
 
-            <a href="#">
-                Reports
-            </a>
+            {{-- Reports --}}
+<a href="{{ url('/reports') }}"
+   class="{{ request()->routeIs('reports.*') ? 'active' : '' }}">
+    Reports
+</a>
 
         </nav>
 

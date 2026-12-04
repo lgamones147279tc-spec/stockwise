@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SaleController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\LoginController;
@@ -57,5 +58,12 @@ Route::middleware('auth')->group(function () {
 
      // Sales Management
 Route::resource('sales', SaleController::class)
-    ->only(['index', 'create', 'store', 'show']);   
+    ->only(['index', 'create', 'store', 'show']);  
+    
+    // REPORTS
+Route::get('/reports', [ReportController::class, 'index'])
+    ->name('reports.index');
+
+    Route::get('/reports/sales', [ReportController::class, 'sales'])
+    ->name('reports.sales');
 });
