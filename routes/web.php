@@ -6,6 +6,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\SupplierController;
+use App\Http\Controllers\StockTransactionController;
 
 // Redirect to Login
 Route::get('/', function () {
@@ -39,4 +40,17 @@ Route::middleware('auth')->group(function () {
     // Supplier Management
     Route::resource('suppliers', SupplierController::class);
 
+    // Stock Transactions
+    Route::get('/stock-transactions', [StockTransactionController::class, 'index'])
+        ->name('stock-transactions.index');
+
+    Route::get('/stock-transactions/create', [StockTransactionController::class, 'create'])
+        ->name('stock-transactions.create');
+
+    Route::post('/stock-transactions', [StockTransactionController::class, 'store'])
+        ->name('stock-transactions.store');
+
+    // Low Stock
+    Route::get('/low-stock', [StockTransactionController::class, 'lowStock'])
+        ->name('stock-transactions.low-stock');
 });

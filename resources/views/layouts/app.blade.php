@@ -30,7 +30,8 @@
             color: white;
             padding: 25px 18px;
             overflow-y: auto;
-            z-index: 1000;
+            z-index: 99999 !important;
+            pointer-events: auto !important;
         }
 
         .brand {
@@ -52,6 +53,12 @@
             letter-spacing: 1px;
         }
 
+        .menu {
+            position: relative;
+            z-index: 100000;
+            pointer-events: auto;
+        }
+
         .menu a {
             display: block;
             padding: 13px;
@@ -61,6 +68,10 @@
             border-radius: 7px;
             font-size: 14px;
             transition: 0.2s;
+            position: relative;
+            z-index: 100001;
+            cursor: pointer;
+            pointer-events: auto !important;
         }
 
         .menu a:hover,
@@ -90,6 +101,8 @@
             margin-left: 245px;
             padding: 30px;
             min-height: 100vh;
+            position: relative;
+            z-index: 1;
         }
 
         /* HEADER */
@@ -241,7 +254,7 @@
         /* MOBILE RESPONSIVE */
         @media(max-width: 650px) {
             .sidebar {
-                position: relative;
+                position: relative !important;
                 width: 100%;
                 height: auto;
             }
@@ -298,16 +311,43 @@
                 Suppliers
             </a>
 
+            {{-- INVENTORY --}}
             <div class="menu-title">Inventory</div>
 
-            <a href="#">Stock In</a>
-            <a href="#">Stock Out</a>
-            <a href="#">Stock History</a>
+            {{-- Stock In --}}
+            <a href="{{ route('stock-transactions.create', ['type' => 'stock_in']) }}"
+               class="{{ request()->routeIs('stock-transactions.create') && request('type') === 'stock_in' ? 'active' : '' }}">
+                Stock In
+            </a>
 
+            {{-- Stock Out --}}
+            <a href="{{ route('stock-transactions.create', ['type' => 'stock_out']) }}"
+               class="{{ request()->routeIs('stock-transactions.create') && request('type') === 'stock_out' ? 'active' : '' }}">
+                Stock Out
+            </a>
+
+            {{-- Stock History --}}
+            <a href="{{ route('stock-transactions.index') }}"
+               class="{{ request()->routeIs('stock-transactions.index') ? 'active' : '' }}">
+                Stock History
+            </a>
+
+            {{-- Low Stock Alerts --}}
+            <a href="{{ route('stock-transactions.low-stock') }}"
+               class="{{ request()->routeIs('stock-transactions.low-stock') ? 'active' : '' }}">
+                Low Stock Alerts
+            </a>
+
+            {{-- MANAGEMENT --}}
             <div class="menu-title">Management</div>
 
-            <a href="#">Sales</a>
-            <a href="#">Reports</a>
+            <a href="#">
+                Sales
+            </a>
+
+            <a href="#">
+                Reports
+            </a>
 
         </nav>
 

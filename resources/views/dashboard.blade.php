@@ -3,7 +3,6 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>StockWise | Dashboard</title>
 
     <style>
@@ -19,7 +18,6 @@
             color: #1e293b;
         }
 
-        /* SIDEBAR */
         .sidebar {
             position: fixed;
             top: 0;
@@ -87,14 +85,12 @@
             color: white;
         }
 
-        /* MAIN CONTENT */
         .main {
             margin-left: 245px;
             padding: 30px;
             min-height: 100vh;
         }
 
-        /* HEADER */
         .topbar {
             display: flex;
             justify-content: space-between;
@@ -121,7 +117,6 @@
             box-shadow: 0 2px 8px rgba(0,0,0,.04);
         }
 
-        /* STATISTICS CARDS */
         .cards {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
@@ -147,23 +142,11 @@
             overflow-wrap: anywhere;
         }
 
-        .blue {
-            border-left: 4px solid #3b82f6;
-        }
+        .blue { border-left: 4px solid #3b82f6; }
+        .purple { border-left: 4px solid #8b5cf6; }
+        .green { border-left: 4px solid #10b981; }
+        .orange { border-left: 4px solid #f59e0b; }
 
-        .purple {
-            border-left: 4px solid #8b5cf6;
-        }
-
-        .green {
-            border-left: 4px solid #10b981;
-        }
-
-        .orange {
-            border-left: 4px solid #f59e0b;
-        }
-
-        /* DASHBOARD TABLES */
         .content-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -224,7 +207,6 @@
             padding: 20px 0;
         }
 
-        /* RESPONSIVE */
         @media(max-width: 1100px) {
             .cards {
                 grid-template-columns: repeat(2, 1fr);
@@ -265,7 +247,6 @@
 
 <body>
 
-    <!-- SIDEBAR -->
     <aside class="sidebar">
 
         <div class="brand">
@@ -276,25 +257,21 @@
 
         <nav class="menu">
 
-            <!-- Dashboard -->
             <a href="{{ route('dashboard') }}"
                class="{{ request()->routeIs('dashboard') ? 'active' : '' }}">
                 Dashboard
             </a>
 
-            <!-- Products -->
             <a href="{{ route('products.index') }}"
                class="{{ request()->routeIs('products.*') ? 'active' : '' }}">
                 Products
             </a>
 
-            <!-- Categories -->
             <a href="{{ route('categories.index') }}"
                class="{{ request()->routeIs('categories.*') ? 'active' : '' }}">
                 Categories
             </a>
 
-            <!-- Suppliers -->
             <a href="{{ route('suppliers.index') }}"
                class="{{ request()->routeIs('suppliers.*') ? 'active' : '' }}">
                 Suppliers
@@ -302,34 +279,43 @@
 
             <div class="menu-title">Inventory</div>
 
-            <a href="#" title="Coming soon">Stock In</a>
-            <a href="#" title="Coming soon">Stock Out</a>
-            <a href="#" title="Coming soon">Stock History</a>
+            <a href="{{ route('stock-transactions.create', ['type' => 'stock_in']) }}"
+               class="{{ request()->routeIs('stock-transactions.create') && request('type') === 'stock_in' ? 'active' : '' }}">
+                Stock In
+            </a>
+
+            <a href="{{ route('stock-transactions.create', ['type' => 'stock_out']) }}"
+               class="{{ request()->routeIs('stock-transactions.create') && request('type') === 'stock_out' ? 'active' : '' }}">
+                Stock Out
+            </a>
+
+            <a href="{{ route('stock-transactions.index') }}"
+               class="{{ request()->routeIs('stock-transactions.index') ? 'active' : '' }}">
+                Stock History
+            </a>
+
+            <a href="{{ route('stock-transactions.low-stock') }}"
+               class="{{ request()->routeIs('stock-transactions.low-stock') ? 'active' : '' }}">
+                Low Stock
+            </a>
 
             <div class="menu-title">Management</div>
 
-            <a href="#" title="Coming soon">Sales</a>
-            <a href="#" title="Coming soon">Reports</a>
+            <a href="#">Sales</a>
+            <a href="#">Reports</a>
 
         </nav>
 
-        <!-- LOGOUT -->
         <form action="{{ route('logout') }}" method="POST">
             @csrf
-
-            <button class="logout" type="submit">
-                Logout
-            </button>
+            <button class="logout" type="submit">Logout</button>
         </form>
 
     </aside>
 
-    <!-- MAIN CONTENT -->
     <main class="main">
 
-        <!-- TOP BAR -->
         <header class="topbar">
-
             <div>
                 <h1>Dashboard</h1>
                 <p>Welcome to your StockWise inventory system.</p>
@@ -339,10 +325,8 @@
                 {{ ucfirst(Auth::user()->role) }}:
                 {{ Auth::user()->name }}
             </div>
-
         </header>
 
-        <!-- STATISTICS CARDS -->
         <section class="cards">
 
             <div class="card blue">
@@ -367,31 +351,23 @@
 
         </section>
 
-        <!-- FINANCIAL CARDS -->
         <section class="cards">
 
             <div class="card green">
                 <p>Total Sales Revenue</p>
-                <h2>
-                    ₱{{ number_format($salesAmount, 2) }}
-                </h2>
+                <h2>₱{{ number_format($salesAmount, 2) }}</h2>
             </div>
 
             <div class="card blue">
                 <p>Inventory Value (Cost)</p>
-                <h2>
-                    ₱{{ number_format($inventoryValue, 2) }}
-                </h2>
+                <h2>₱{{ number_format($inventoryValue, 2) }}</h2>
             </div>
 
         </section>
 
-        <!-- DASHBOARD TABLES -->
         <section class="content-grid">
 
-            <!-- LOW STOCK -->
             <div class="panel">
-
                 <h3>Low Stock Alerts</h3>
 
                 <table>
@@ -404,43 +380,28 @@
                     </thead>
 
                     <tbody>
-
                         @forelse($lowStockProducts as $product)
-
                             <tr>
-                                <td>
-                                    {{ $product->product_name }}
-                                </td>
-
+                                <td>{{ $product->product_name }}</td>
                                 <td>
                                     <span class="badge">
                                         {{ $product->stock_quantity }}
                                     </span>
                                 </td>
-
-                                <td>
-                                    {{ $product->minimum_stock }}
-                                </td>
+                                <td>{{ $product->minimum_stock }}</td>
                             </tr>
-
                         @empty
-
                             <tr>
                                 <td colspan="3" class="empty">
                                     No low stock products found.
                                 </td>
                             </tr>
-
                         @endforelse
-
                     </tbody>
                 </table>
-
             </div>
 
-            <!-- RECENT SALES -->
             <div class="panel">
-
                 <h3>Recent Sales</h3>
 
                 <table>
@@ -453,41 +414,25 @@
                     </thead>
 
                     <tbody>
-
                         @forelse($recentSales as $sale)
-
                             <tr>
-                                <td>
-                                    {{ $sale->invoice_number }}
-                                </td>
-
-                                <td>
-                                    {{ $sale->customer_name ?? 'Walk-in' }}
-                                </td>
-
-                                <td>
-                                    ₱{{ number_format($sale->total_amount, 2) }}
-                                </td>
+                                <td>{{ $sale->invoice_number }}</td>
+                                <td>{{ $sale->customer_name ?? 'Walk-in' }}</td>
+                                <td>₱{{ number_format($sale->total_amount, 2) }}</td>
                             </tr>
-
                         @empty
-
                             <tr>
                                 <td colspan="3" class="empty">
                                     No sales recorded yet.
                                 </td>
                             </tr>
-
                         @endforelse
-
                     </tbody>
                 </table>
-
             </div>
 
         </section>
 
-        <!-- FOOTER -->
         <footer class="footer">
             © {{ date('Y') }} StockWise Inventory System.
             All rights reserved.
