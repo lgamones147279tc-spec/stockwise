@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\SaleController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\DashboardController;
@@ -53,4 +54,8 @@ Route::middleware('auth')->group(function () {
     // Low Stock
     Route::get('/low-stock', [StockTransactionController::class, 'lowStock'])
         ->name('stock-transactions.low-stock');
+
+     // Sales Management
+Route::resource('sales', SaleController::class)
+    ->only(['index', 'create', 'store', 'show']);   
 });
