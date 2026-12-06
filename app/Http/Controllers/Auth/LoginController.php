@@ -8,17 +8,19 @@ use Illuminate\Support\Facades\Auth;
 
 class LoginController extends Controller
 {
-    // Display login page
+    // Show login page
     public function showLogin()
     {
-        if (Auth::check()) {
-            return redirect()->route('dashboard');
-        }
-
         return view('auth.login');
     }
 
-    // Authenticate administrator
+    // Alternative method name for compatibility
+    public function showLoginForm()
+    {
+        return $this->showLogin();
+    }
+
+    // Process login
     public function login(Request $request)
     {
         $credentials = $request->validate([
@@ -27,25 +29,19 @@ class LoginController extends Controller
         ]);
 
         if (Auth::attempt($credentials)) {
+
             $request->session()->regenerate();
 
-            if (Auth::user()->role !== 'admin') {
-                Auth::logout();
-
-                return back()->withErrors([
-                    'email' => 'You are not authorized to access StockWise.',
-                ]);
-            }
-
-            return redirect()->intended(route('dashboard'));
+            // Allow both admin and staff to log in
+            return redirect()->intended('/dashboard');
         }
 
         return back()->withErrors([
-            'email' => 'Invalid email or password.',
+            'email' => 'Invalid email address or password.',
         ])->onlyInput('email');
     }
 
-    // Logout administrator
+    // Logout
     public function logout(Request $request)
     {
         Auth::logout();
@@ -53,6 +49,6 @@ class LoginController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('login');
+        return redirect('/login');
     }
 }

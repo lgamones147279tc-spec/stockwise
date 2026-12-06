@@ -1,444 +1,429 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>StockWise | Dashboard</title>
+@extends('layouts.app')
 
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: Arial, sans-serif;
+@section('title', 'Dashboard')
+@section('page-heading', 'Dashboard')
+@section('page-description', 'Welcome to your StockWise inventory management system.')
+
+@section('content')
+
+<style>
+    .dashboard-container {
+        width: 100%;
+    }
+
+    /* SUMMARY CARDS */
+    .dashboard-cards {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 20px;
+        margin-bottom: 22px;
+    }
+
+    .dashboard-card {
+        background: #ffffff;
+        padding: 23px;
+        border-radius: 12px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+        border-left: 5px solid #1e3a5f;
+        min-width: 0;
+    }
+
+    .dashboard-card.blue {
+        border-left-color: #3b82f6;
+    }
+
+    .dashboard-card.purple {
+        border-left-color: #8b5cf6;
+    }
+
+    .dashboard-card.green {
+        border-left-color: #10b981;
+    }
+
+    .dashboard-card.orange {
+        border-left-color: #f59e0b;
+    }
+
+    .card-label {
+        color: #64748b;
+        font-size: 14px;
+        margin-bottom: 14px;
+    }
+
+    .card-value {
+        color: #1e293b;
+        font-size: 27px;
+        font-weight: bold;
+        overflow-wrap: anywhere;
+    }
+
+    .card-description {
+        color: #94a3b8;
+        font-size: 12px;
+        margin-top: 9px;
+    }
+
+    /* FINANCIAL CARDS */
+    .financial-cards {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+        margin-bottom: 25px;
+    }
+
+    /* CONTENT PANELS */
+    .dashboard-panels {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+    }
+
+    .dashboard-panel {
+        background: #ffffff;
+        padding: 24px;
+        border-radius: 12px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+        min-width: 0;
+        overflow: hidden;
+    }
+
+    .panel-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 20px;
+    }
+
+    .panel-header h3 {
+        color: #1e293b;
+        font-size: 18px;
+        font-weight: bold;
+    }
+
+    .panel-link {
+        color: #1e3a5f;
+        font-size: 13px;
+        text-decoration: none;
+        font-weight: bold;
+        white-space: nowrap;
+    }
+
+    .panel-link:hover {
+        color: #f59e0b;
+    }
+
+    /* TABLE */
+    .table-wrapper {
+        width: 100%;
+        overflow-x: auto;
+    }
+
+    .dashboard-table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 350px;
+    }
+
+    .dashboard-table th {
+        background: #f8fafc;
+        color: #64748b;
+        font-size: 12px;
+        font-weight: bold;
+        text-align: left;
+        padding: 14px 12px;
+        border-bottom: 1px solid #e2e8f0;
+    }
+
+    .dashboard-table td {
+        color: #334155;
+        font-size: 13px;
+        padding: 15px 12px;
+        border-bottom: 1px solid #f1f5f9;
+    }
+
+    .dashboard-table tr:last-child td {
+        border-bottom: none;
+    }
+
+    .dashboard-table tbody tr:hover {
+        background: #f8fafc;
+    }
+
+    /* STOCK STATUS */
+    .low-stock-badge {
+        display: inline-block;
+        background: #fee2e2;
+        color: #b91c1c;
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: bold;
+    }
+
+    .normal-badge {
+        display: inline-block;
+        background: #dcfce7;
+        color: #15803d;
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: bold;
+    }
+
+    .empty-message {
+        text-align: center;
+        padding: 25px !important;
+        color: #94a3b8 !important;
+    }
+
+    /* RESPONSIVE */
+    @media (max-width: 1100px) {
+        .dashboard-cards {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
         }
 
-        body {
-            background: #f1f5f9;
-            color: #1e293b;
+        .dashboard-panels {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media (max-width: 600px) {
+        .dashboard-cards {
+            grid-template-columns: 1fr;
         }
 
-        .sidebar {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 245px;
-            height: 100vh;
-            background: #1e3a5f;
-            color: white;
-            padding: 25px 18px;
-            overflow-y: auto;
-            z-index: 1000;
+        .financial-cards {
+            grid-template-columns: 1fr;
         }
 
-        .brand {
-            font-size: 25px;
-            font-weight: bold;
-            margin-bottom: 45px;
-            padding-left: 10px;
-        }
-
-        .brand span {
-            color: #f59e0b;
-        }
-
-        .menu-title {
-            color: #a8b8cc;
-            font-size: 11px;
-            margin: 20px 10px 12px;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-        }
-
-        .menu a {
-            display: block;
-            padding: 13px;
-            margin-bottom: 6px;
-            color: #dbeafe;
-            text-decoration: none;
-            border-radius: 7px;
-            font-size: 14px;
-            transition: 0.2s;
-            cursor: pointer;
-        }
-
-        .menu a.active,
-        .menu a:hover {
-            background: #34577f;
-            color: white;
-        }
-
-        .logout {
-            width: 100%;
-            background: #f59e0b;
-            color: #1e293b;
-            padding: 12px;
-            border: none;
-            border-radius: 7px;
-            cursor: pointer;
-            font-weight: bold;
-            margin-top: 25px;
-        }
-
-        .logout:hover {
-            background: #d97706;
-            color: white;
-        }
-
-        .main {
-            margin-left: 245px;
-            padding: 30px;
-            min-height: 100vh;
-        }
-
-        .topbar {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 30px;
-            gap: 15px;
-        }
-
-        .topbar h1 {
-            font-size: 26px;
-        }
-
-        .topbar p {
-            color: #64748b;
-            margin-top: 7px;
-            font-size: 14px;
-        }
-
-        .admin {
-            background: white;
-            padding: 12px 18px;
-            border-radius: 8px;
-            font-size: 14px;
-            box-shadow: 0 2px 8px rgba(0,0,0,.04);
-        }
-
-        .cards {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 18px;
-            margin-bottom: 25px;
-        }
-
-        .card {
-            background: white;
-            padding: 23px;
-            border-radius: 10px;
-            box-shadow: 0 2px 8px rgba(0,0,0,.04);
-        }
-
-        .card p {
-            color: #64748b;
-            font-size: 13px;
-            margin-bottom: 15px;
-        }
-
-        .card h2 {
-            font-size: 27px;
-            overflow-wrap: anywhere;
-        }
-
-        .blue { border-left: 4px solid #3b82f6; }
-        .purple { border-left: 4px solid #8b5cf6; }
-        .green { border-left: 4px solid #10b981; }
-        .orange { border-left: 4px solid #f59e0b; }
-
-        .content-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 20px;
-        }
-
-        .panel {
-            background: white;
-            padding: 23px;
-            border-radius: 10px;
-            margin-bottom: 20px;
-            overflow-x: auto;
-            box-shadow: 0 2px 8px rgba(0,0,0,.04);
-        }
-
-        .panel h3 {
-            margin-bottom: 20px;
-            font-size: 17px;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            min-width: 300px;
-        }
-
-        th, td {
-            text-align: left;
-            padding: 13px 10px;
-            border-bottom: 1px solid #e2e8f0;
-            font-size: 13px;
-        }
-
-        th {
-            color: #64748b;
-            font-size: 12px;
-            background: #f8fafc;
-        }
-
-        .badge {
-            background: #fee2e2;
-            color: #b91c1c;
-            padding: 5px 9px;
-            border-radius: 20px;
-            font-size: 11px;
-        }
-
-        .empty {
-            color: #94a3b8;
-            text-align: center;
+        .dashboard-card {
             padding: 20px;
         }
 
-        .footer {
-            text-align: center;
-            color: #94a3b8;
-            font-size: 12px;
-            padding: 20px 0;
+        .dashboard-panel {
+            padding: 18px;
         }
 
-        @media(max-width: 1100px) {
-            .cards {
-                grid-template-columns: repeat(2, 1fr);
-            }
-
-            .content-grid {
-                grid-template-columns: 1fr;
-            }
+        .card-value {
+            font-size: 24px;
         }
+    }
+</style>
 
-        @media(max-width: 650px) {
-            .sidebar {
-                position: relative;
-                width: 100%;
-                height: auto;
-            }
+<div class="dashboard-container">
 
-            .brand {
-                margin-bottom: 15px;
-            }
+    {{-- INVENTORY SUMMARY --}}
+    <section class="dashboard-cards">
 
-            .main {
-                margin-left: 0;
-                padding: 18px;
-            }
-
-            .topbar {
-                align-items: flex-start;
-                flex-direction: column;
-            }
-
-            .cards {
-                grid-template-columns: 1fr;
-            }
-        }
-    </style>
-</head>
-
-<body>
-
-    <aside class="sidebar">
-
-        <div class="brand">
-            STOCK<span>WISE</span>
+        <div class="dashboard-card blue">
+            <p class="card-label">Total Products</p>
+            <h2 class="card-value">
+                {{ number_format($totalProducts) }}
+            </h2>
+            <p class="card-description">
+                Products registered in inventory
+            </p>
         </div>
 
-        <div class="menu-title">Main Menu</div>
+        <div class="dashboard-card purple">
+            <p class="card-label">Total Categories</p>
+            <h2 class="card-value">
+                {{ number_format($totalCategories) }}
+            </h2>
+            <p class="card-description">
+                Available product categories
+            </p>
+        </div>
 
-        <nav class="menu">
+        <div class="dashboard-card green">
+            <p class="card-label">Total Suppliers</p>
+            <h2 class="card-value">
+                {{ number_format($totalSuppliers) }}
+            </h2>
+            <p class="card-description">
+                Registered suppliers
+            </p>
+        </div>
 
-            <a href="{{ route('dashboard') }}"
-               class="{{ request()->routeIs('dashboard') ? 'active' : '' }}">
-                Dashboard
-            </a>
+        <div class="dashboard-card orange">
+            <p class="card-label">Total Sales</p>
+            <h2 class="card-value">
+                {{ number_format($totalSales) }}
+            </h2>
+            <p class="card-description">
+                Recorded sales transactions
+            </p>
+        </div>
 
-            <a href="{{ route('products.index') }}"
-               class="{{ request()->routeIs('products.*') ? 'active' : '' }}">
-                Products
-            </a>
+    </section>
 
-            <a href="{{ route('categories.index') }}"
-               class="{{ request()->routeIs('categories.*') ? 'active' : '' }}">
-                Categories
-            </a>
 
-            <a href="{{ route('suppliers.index') }}"
-               class="{{ request()->routeIs('suppliers.*') ? 'active' : '' }}">
-                Suppliers
-            </a>
+    {{-- FINANCIAL SUMMARY --}}
+    <section class="financial-cards">
 
-            <div class="menu-title">Inventory</div>
+        <div class="dashboard-card green">
+            <p class="card-label">Total Sales Revenue</p>
+            <h2 class="card-value">
+                ₱{{ number_format($salesAmount, 2) }}
+            </h2>
+            <p class="card-description">
+                Total recorded sales amount
+            </p>
+        </div>
 
-            <a href="{{ route('stock-transactions.create', ['type' => 'stock_in']) }}"
-               class="{{ request()->routeIs('stock-transactions.create') && request('type') === 'stock_in' ? 'active' : '' }}">
-                Stock In
-            </a>
+        <div class="dashboard-card blue">
+            <p class="card-label">Inventory Value (Cost)</p>
+            <h2 class="card-value">
+                ₱{{ number_format($inventoryValue, 2) }}
+            </h2>
+            <p class="card-description">
+                Current inventory value based on purchase prices
+            </p>
+        </div>
 
-            <a href="{{ route('stock-transactions.create', ['type' => 'stock_out']) }}"
-               class="{{ request()->routeIs('stock-transactions.create') && request('type') === 'stock_out' ? 'active' : '' }}">
-                Stock Out
-            </a>
+    </section>
 
-            <a href="{{ route('stock-transactions.index') }}"
-               class="{{ request()->routeIs('stock-transactions.index') ? 'active' : '' }}">
-                Stock History
-            </a>
 
-            <a href="{{ route('stock-transactions.low-stock') }}"
-               class="{{ request()->routeIs('stock-transactions.low-stock') ? 'active' : '' }}">
-                Low Stock
-            </a>
+    {{-- LOW STOCK AND RECENT SALES --}}
+    <section class="dashboard-panels">
 
-            <div class="menu-title">Management</div>
+        {{-- LOW STOCK ALERTS --}}
+        <div class="dashboard-panel">
 
-            <a href="#">Sales</a>
-            <a href="#">Reports</a>
-
-        </nav>
-
-        <form action="{{ route('logout') }}" method="POST">
-            @csrf
-            <button class="logout" type="submit">Logout</button>
-        </form>
-
-    </aside>
-
-    <main class="main">
-
-        <header class="topbar">
-            <div>
-                <h1>Dashboard</h1>
-                <p>Welcome to your StockWise inventory system.</p>
-            </div>
-
-            <div class="admin">
-                {{ ucfirst(Auth::user()->role) }}:
-                {{ Auth::user()->name }}
-            </div>
-        </header>
-
-        <section class="cards">
-
-            <div class="card blue">
-                <p>Total Products</p>
-                <h2>{{ number_format($totalProducts) }}</h2>
-            </div>
-
-            <div class="card purple">
-                <p>Total Categories</p>
-                <h2>{{ number_format($totalCategories) }}</h2>
-            </div>
-
-            <div class="card green">
-                <p>Total Suppliers</p>
-                <h2>{{ number_format($totalSuppliers) }}</h2>
-            </div>
-
-            <div class="card orange">
-                <p>Total Sales</p>
-                <h2>{{ number_format($totalSales) }}</h2>
-            </div>
-
-        </section>
-
-        <section class="cards">
-
-            <div class="card green">
-                <p>Total Sales Revenue</p>
-                <h2>₱{{ number_format($salesAmount, 2) }}</h2>
-            </div>
-
-            <div class="card blue">
-                <p>Inventory Value (Cost)</p>
-                <h2>₱{{ number_format($inventoryValue, 2) }}</h2>
-            </div>
-
-        </section>
-
-        <section class="content-grid">
-
-            <div class="panel">
+            <div class="panel-header">
                 <h3>Low Stock Alerts</h3>
 
-                <table>
+                <a href="{{ route('stock-transactions.low-stock') }}"
+                   class="panel-link">
+                    View All
+                </a>
+            </div>
+
+            <div class="table-wrapper">
+
+                <table class="dashboard-table">
+
                     <thead>
                         <tr>
                             <th>Product</th>
-                            <th>Stock</th>
+                            <th>Available Stock</th>
                             <th>Minimum</th>
                         </tr>
                     </thead>
 
                     <tbody>
+
                         @forelse($lowStockProducts as $product)
+
                             <tr>
-                                <td>{{ $product->product_name }}</td>
                                 <td>
-                                    <span class="badge">
+                                    <strong>
+                                        {{ $product->product_name }}
+                                    </strong>
+                                </td>
+
+                                <td>
+                                    <span class="low-stock-badge">
                                         {{ $product->stock_quantity }}
                                     </span>
                                 </td>
-                                <td>{{ $product->minimum_stock }}</td>
+
+                                <td>
+                                    {{ $product->minimum_stock }}
+                                </td>
                             </tr>
+
                         @empty
+
                             <tr>
-                                <td colspan="3" class="empty">
+                                <td colspan="3" class="empty-message">
                                     No low stock products found.
                                 </td>
                             </tr>
+
                         @endforelse
+
                     </tbody>
+
                 </table>
+
             </div>
 
-            <div class="panel">
+        </div>
+
+
+        {{-- RECENT SALES --}}
+        <div class="dashboard-panel">
+
+            <div class="panel-header">
                 <h3>Recent Sales</h3>
 
-                <table>
+                <a href="{{ route('sales.index') }}"
+                   class="panel-link">
+                    View All
+                </a>
+            </div>
+
+            <div class="table-wrapper">
+
+                <table class="dashboard-table">
+
                     <thead>
                         <tr>
-                            <th>Invoice</th>
+                            <th>Invoice Number</th>
                             <th>Customer</th>
                             <th>Amount</th>
                         </tr>
                     </thead>
 
                     <tbody>
+
                         @forelse($recentSales as $sale)
+
                             <tr>
-                                <td>{{ $sale->invoice_number }}</td>
-                                <td>{{ $sale->customer_name ?? 'Walk-in' }}</td>
-                                <td>₱{{ number_format($sale->total_amount, 2) }}</td>
+                                <td>
+                                    <strong>
+                                        {{ $sale->invoice_number }}
+                                    </strong>
+                                </td>
+
+                                <td>
+                                    {{ $sale->customer_name ?? 'Walk-in Customer' }}
+                                </td>
+
+                                <td>
+                                    <strong>
+                                        ₱{{ number_format($sale->total_amount, 2) }}
+                                    </strong>
+                                </td>
                             </tr>
+
                         @empty
+
                             <tr>
-                                <td colspan="3" class="empty">
+                                <td colspan="3" class="empty-message">
                                     No sales recorded yet.
                                 </td>
                             </tr>
+
                         @endforelse
+
                     </tbody>
+
                 </table>
+
             </div>
 
-        </section>
+        </div>
 
-        <footer class="footer">
-            © {{ date('Y') }} StockWise Inventory System.
-            All rights reserved.
-        </footer>
+    </section>
 
-    </main>
+    {{-- FOOTER --}}
+    <div style="text-align:center; color:#94a3b8; font-size:12px; padding:25px 0 10px;">
+        © {{ date('Y') }} StockWise Inventory System. All rights reserved.
+    </div>
 
-</body>
-</html>
+</div>
+
+@endsection

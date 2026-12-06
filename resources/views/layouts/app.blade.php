@@ -3,7 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
+    <link rel="icon"
+      type="image/png"
+      href="{{ asset('images/stockwise-favicon.png') }}">
+      
     <title>StockWise | @yield('title', 'Inventory Management')</title>
 
     <style>
@@ -11,15 +14,14 @@
             margin: 0;
             padding: 0;
             box-sizing: border-box;
-            font-family: Arial, sans-serif;
+            font-family: Arial, Helvetica, sans-serif;
         }
 
         body {
-            background: #f1f5f9;
-            color: #1e293b;
+            background: #f4f6f9;
+            color: #333;
         }
 
-        /* SIDEBAR */
         .sidebar {
             position: fixed;
             top: 0;
@@ -28,190 +30,157 @@
             height: 100vh;
             background: #1e3a5f;
             color: white;
-            padding: 25px 18px;
             overflow-y: auto;
-            z-index: 99999 !important;
-            pointer-events: auto !important;
+            z-index: 99999;
+            padding-bottom: 20px;
         }
 
         .brand {
+            padding: 25px 20px;
             font-size: 25px;
             font-weight: bold;
-            margin-bottom: 45px;
-            padding-left: 10px;
+            color: #f59e0b;
+            border-bottom: 1px solid rgba(255,255,255,0.15);
         }
 
         .brand span {
-            color: #f59e0b;
+            color: white;
         }
 
-        .menu-title {
-            color: #a8b8cc;
+        .sidebar-menu {
+            padding: 15px 0;
+        }
+
+        .menu-heading {
+            padding: 15px 20px 8px;
+            color: #aebed0;
             font-size: 11px;
-            margin: 20px 10px 12px;
+            font-weight: bold;
             text-transform: uppercase;
             letter-spacing: 1px;
         }
 
-        .menu {
-            position: relative;
-            z-index: 100000;
-            pointer-events: auto;
-        }
-
-        .menu a {
+        .sidebar a {
             display: block;
-            padding: 13px;
-            margin-bottom: 6px;
-            color: #dbeafe;
+            padding: 12px 20px;
+            color: #e5eaf0;
             text-decoration: none;
-            border-radius: 7px;
             font-size: 14px;
             transition: 0.2s;
-            position: relative;
-            z-index: 100001;
-            cursor: pointer;
-            pointer-events: auto !important;
         }
 
-        .menu a:hover,
-        .menu a.active {
-            background: #34577f;
-            color: white;
+        .sidebar a:hover,
+        .sidebar a.active {
+            background: #294d76;
+            color: #f59e0b;
+            border-left: 4px solid #f59e0b;
+            padding-left: 16px;
         }
 
-        .logout {
-            width: 100%;
-            background: #f59e0b;
-            color: #1e293b;
-            padding: 12px;
-            border: none;
-            border-radius: 7px;
-            cursor: pointer;
-            font-weight: bold;
-            margin-top: 25px;
+        .sidebar .submenu a {
+            padding-left: 38px;
+            font-size: 13px;
         }
 
-        .logout:hover {
-            background: #d97706;
+        .sidebar .submenu a:hover,
+        .sidebar .submenu a.active {
+            padding-left: 34px;
         }
 
-        /* MAIN CONTENT */
-        .main {
+        .main-content {
             margin-left: 245px;
-            padding: 30px;
             min-height: 100vh;
-            position: relative;
-            z-index: 1;
         }
 
-        /* HEADER */
-        .header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 25px;
-            gap: 15px;
-            flex-wrap: wrap;
-        }
-
-        .header h1 {
-            font-size: 26px;
-        }
-
-        .header p {
-            color: #64748b;
-            margin-top: 7px;
-            font-size: 14px;
-        }
-
-        .admin {
+        .topbar {
+            height: 70px;
             background: white;
-            padding: 12px 18px;
-            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 30px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+
+        .topbar h3 {
+            color: #1e3a5f;
+            font-size: 18px;
+        }
+
+        .user-info {
+            font-size: 13px;
+            color: #555;
+        }
+
+        .page-content {
+            padding: 30px;
+        }
+
+        .page-header {
+            margin-bottom: 25px;
+        }
+
+        .page-header h1 {
+            color: #1e3a5f;
+            font-size: 25px;
+            margin-bottom: 7px;
+        }
+
+        .page-header p {
+            color: #777;
             font-size: 14px;
         }
 
-        /* CARDS */
         .card {
             background: white;
-            padding: 25px;
-            border-radius: 10px;
-            box-shadow: 0 2px 8px rgba(0,0,0,.04);
+            border-radius: 8px;
+            padding: 22px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
         }
 
-        /* FORMS */
-        .form-control,
-        .form-select {
-            width: 100%;
-            padding: 12px;
-            border: 1px solid #cbd5e1;
-            border-radius: 7px;
-            background: white;
-            outline: none;
-        }
-
-        .form-control:focus,
-        .form-select:focus {
-            border-color: #3b82f6;
+        .form-group {
+            margin-bottom: 18px;
         }
 
         .form-label {
             display: block;
-            margin-bottom: 8px;
+            margin-bottom: 7px;
             font-size: 14px;
             font-weight: bold;
+            color: #333;
         }
 
-        .row {
-            display: flex;
-            flex-wrap: wrap;
-            margin: 0 -10px;
-        }
-
-        .col-md-6 {
-            width: 50%;
-            padding: 10px;
-        }
-
-        .col-12 {
+        .form-control {
             width: 100%;
-            padding: 10px;
+            padding: 11px 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            outline: none;
+            font-size: 14px;
+            background: white;
         }
 
-        .mb-3 {
-            margin-bottom: 15px;
+        .form-control:focus {
+            border-color: #1e3a5f;
+            box-shadow: 0 0 0 2px rgba(30,58,95,0.1);
         }
 
-        .mb-4 {
-            margin-bottom: 25px;
+        textarea.form-control {
+            min-height: 100px;
+            resize: vertical;
         }
 
-        .mt-3 {
-            margin-top: 15px;
-        }
-
-        .d-flex {
-            display: flex;
-        }
-
-        .justify-content-between {
-            justify-content: space-between;
-        }
-
-        .align-items-center {
-            align-items: center;
-        }
-
-        /* BUTTONS */
         .btn {
             display: inline-block;
-            padding: 12px 18px;
+            padding: 10px 16px;
             border: none;
-            border-radius: 7px;
+            border-radius: 5px;
             cursor: pointer;
             text-decoration: none;
             font-size: 13px;
+            font-weight: bold;
+            transition: 0.2s;
         }
 
         .btn-primary {
@@ -220,176 +189,294 @@
         }
 
         .btn-primary:hover {
-            background: #34577f;
+            background: #294d76;
         }
 
         .btn-secondary {
-            background: #e2e8f0;
-            color: #334155;
+            background: #6c757d;
+            color: white;
         }
 
-        /* ALERTS */
+        .btn-secondary:hover {
+            background: #545b62;
+        }
+
+        .btn-warning {
+            background: #f59e0b;
+            color: #222;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-success {
+            background: #198754;
+            color: white;
+        }
+
         .alert {
-            padding: 13px;
-            border-radius: 7px;
-            margin-bottom: 18px;
+            padding: 13px 16px;
+            border-radius: 5px;
+            margin-bottom: 20px;
             font-size: 14px;
         }
 
         .alert-success {
-            background: #dcfce7;
-            color: #166534;
+            background: #d1e7dd;
+            color: #0f5132;
+            border: 1px solid #badbcc;
         }
 
         .alert-danger {
-            background: #fee2e2;
-            color: #991b1b;
+            background: #f8d7da;
+            color: #842029;
+            border: 1px solid #f5c2c7;
+        }
+
+        .table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        th, td {
+            padding: 13px 14px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+            font-size: 13px;
+        }
+
+        th {
+            background: #f4f6f9;
+            color: #1e3a5f;
+            font-weight: bold;
+        }
+
+        tr:hover td {
+            background: #fafafa;
         }
 
         .text-muted {
-            color: #64748b;
-            font-size: 12px;
+            color: #777;
         }
 
-        /* MOBILE RESPONSIVE */
-        @media(max-width: 650px) {
+        .text-danger {
+            color: #dc3545;
+        }
+
+        .text-success {
+            color: #198754;
+        }
+
+        .logout-form {
+            padding: 10px 20px;
+        }
+
+        .logout-btn {
+            width: 100%;
+            padding: 11px;
+            border: none;
+            border-radius: 5px;
+            background: #dc3545;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .logout-btn:hover {
+            background: #bb2d3b;
+        }
+
+        .pagination {
+            display: flex;
+            gap: 5px;
+            list-style: none;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .pagination li a,
+        .pagination li span {
+            display: block;
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            text-decoration: none;
+            color: #1e3a5f;
+            font-size: 13px;
+        }
+
+        .pagination li.active span {
+            background: #1e3a5f;
+            color: white;
+            border-color: #1e3a5f;
+        }
+
+        @media (max-width: 650px) {
             .sidebar {
-                position: relative !important;
+                position: relative;
                 width: 100%;
                 height: auto;
             }
 
-            .main {
+            .main-content {
                 margin-left: 0;
+            }
+
+            .topbar {
+                padding: 0 15px;
+            }
+
+            .page-content {
                 padding: 18px;
-            }
-
-            .col-md-6 {
-                width: 100%;
-            }
-
-            .header {
-                flex-direction: column;
-                align-items: flex-start;
             }
         }
     </style>
-</head>
 
+    @stack('styles')
+</head>
 <body>
 
-    {{-- SIDEBAR --}}
+    @php
+        $currentUser = Auth::user();
+        $isAdmin = $currentUser && $currentUser->role === 'admin';
+    @endphp
+
     <aside class="sidebar">
 
-        <div class="brand">STOCK<span>WISE</span></div>
+        <div class="brand">
+            Stock<span>Wise</span>
+        </div>
 
-        <div class="menu-title">Main Menu</div>
+        <nav class="sidebar-menu">
 
-        <nav class="menu">
+            <div class="menu-heading">Main Menu</div>
 
-            {{-- Dashboard --}}
             <a href="{{ route('dashboard') }}"
                class="{{ request()->routeIs('dashboard') ? 'active' : '' }}">
                 Dashboard
             </a>
 
-            {{-- Products --}}
             <a href="{{ route('products.index') }}"
                class="{{ request()->routeIs('products.*') ? 'active' : '' }}">
                 Products
             </a>
 
-            {{-- Categories --}}
-            <a href="{{ route('categories.index') }}"
-               class="{{ request()->routeIs('categories.*') ? 'active' : '' }}">
-                Categories
+            @if($isAdmin)
+
+                <div class="menu-heading">Master Data</div>
+
+                <a href="{{ route('categories.index') }}"
+                   class="{{ request()->routeIs('categories.*') ? 'active' : '' }}">
+                    Categories
+                </a>
+
+                <a href="{{ route('suppliers.index') }}"
+                   class="{{ request()->routeIs('suppliers.*') ? 'active' : '' }}">
+                    Suppliers
+                </a>
+
+            @endif
+
+            <div class="menu-heading">Inventory</div>
+
+            <div class="submenu">
+
+                <a href="{{ route('stock-transactions.create') }}"
+                   class="{{ request()->routeIs('stock-transactions.create') ? 'active' : '' }}">
+                    Stock In / Out
+                </a>
+
+                <a href="{{ route('stock-transactions.index') }}"
+                   class="{{ request()->routeIs('stock-transactions.index') ? 'active' : '' }}">
+                    Stock History
+                </a>
+
+                <a href="{{ route('stock-transactions.low-stock') }}"
+                   class="{{ request()->routeIs('stock-transactions.low-stock') ? 'active' : '' }}">
+                    Low Stock
+                </a>
+
+            </div>
+
+            <div class="menu-heading">Management</div>
+
+            <a href="{{ route('sales.index') }}"
+               class="{{ request()->routeIs('sales.*') ? 'active' : '' }}">
+                Sales
             </a>
 
-            {{-- Suppliers --}}
-            <a href="{{ route('suppliers.index') }}"
-               class="{{ request()->routeIs('suppliers.*') ? 'active' : '' }}">
-                Suppliers
+            <a href="{{ route('reports.index') }}"
+               class="{{ request()->routeIs('reports.*') ? 'active' : '' }}">
+                Reports
             </a>
 
-            {{-- INVENTORY --}}
-            <div class="menu-title">Inventory</div>
+            @if($isAdmin)
 
-            {{-- Stock In --}}
-            <a href="{{ route('stock-transactions.create', ['type' => 'stock_in']) }}"
-               class="{{ request()->routeIs('stock-transactions.create') && request('type') === 'stock_in' ? 'active' : '' }}">
-                Stock In
-            </a>
+                <a href="{{ route('users.index') }}"
+                   class="{{ request()->routeIs('users.*') ? 'active' : '' }}">
+                    User Management
+                </a>
 
-            {{-- Stock Out --}}
-            <a href="{{ route('stock-transactions.create', ['type' => 'stock_out']) }}"
-               class="{{ request()->routeIs('stock-transactions.create') && request('type') === 'stock_out' ? 'active' : '' }}">
-                Stock Out
-            </a>
-
-            {{-- Stock History --}}
-            <a href="{{ route('stock-transactions.index') }}"
-               class="{{ request()->routeIs('stock-transactions.index') ? 'active' : '' }}">
-                Stock History
-            </a>
-
-            {{-- Low Stock Alerts --}}
-            <a href="{{ route('stock-transactions.low-stock') }}"
-               class="{{ request()->routeIs('stock-transactions.low-stock') ? 'active' : '' }}">
-                Low Stock Alerts
-            </a>
-
-            {{-- MANAGEMENT --}}
-            <div class="menu-title">Management</div>
-
-           {{-- Sales --}}
-<a href="{{ route('sales.index') }}"
-   class="{{ request()->routeIs('sales.*') ? 'active' : '' }}">
-    Sales
-</a>
-
-            {{-- Reports --}}
-<a href="{{ url('/reports') }}"
-   class="{{ request()->routeIs('reports.*') ? 'active' : '' }}">
-    Reports
-</a>
+            @endif
 
         </nav>
 
-        {{-- LOGOUT --}}
-        <form action="{{ route('logout') }}" method="POST">
+        <form action="{{ route('logout') }}" method="POST" class="logout-form">
             @csrf
-
-            <button type="submit" class="logout">
+            <button type="submit" class="logout-btn">
                 Logout
             </button>
         </form>
 
     </aside>
 
-    {{-- MAIN CONTENT --}}
-    <main class="main">
+    <main class="main-content">
 
-        <header class="header">
+        <header class="topbar">
+            <h3>@yield('page-heading', 'Dashboard')</h3>
 
-            <div>
-                <h1>@yield('page-heading', 'StockWise')</h1>
-
-                <p>
-                    @yield('page-description', 'Inventory Management System')
-                </p>
+            <div class="user-info">
+                {{ $currentUser->name ?? 'User' }}
+                ({{ ucfirst($currentUser->role ?? 'staff') }})
             </div>
-
-            <div class="admin">
-                Administrator:
-                {{ Auth::user()->name ?? 'Admin' }}
-            </div>
-
         </header>
 
-        {{-- PAGE CONTENT --}}
-        @yield('content')
+        <section class="page-content">
+
+            @hasSection('page-heading')
+                <div class="page-header">
+                    <h1>@yield('page-heading')</h1>
+                    <p>@yield('page-description')</p>
+                </div>
+            @endif
+
+            @if(session('success'))
+                <div class="alert alert-success">
+                    {{ session('success') }}
+                </div>
+            @endif
+
+            @if(session('error'))
+                <div class="alert alert-danger">
+                    {{ session('error') }}
+                </div>
+            @endif
+
+            @yield('content')
+
+        </section>
 
     </main>
+
+    @stack('scripts')
 
 </body>
 </html>
