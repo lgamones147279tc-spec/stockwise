@@ -66,4 +66,10 @@ Route::get('/reports', [ReportController::class, 'index'])
 
     Route::get('/reports/sales', [ReportController::class, 'sales'])
     ->name('reports.sales');
+
+    Route::get('/reports/inventory', [ReportController::class, 'inventory'])
+    ->name('reports.inventory');
+
+    Route::get('/reports/stock-movement', [ReportController::class, 'stockMovement'])
+    ->name('reports.stock-movement');
 });

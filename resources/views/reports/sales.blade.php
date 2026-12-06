@@ -2,7 +2,7 @@
 
 @section('title', 'Sales Report')
 @section('page-heading', 'Sales Report')
-@section('page-description', 'View and monitor sales transactions.')
+@section('page-description', 'View, filter, and monitor sales transactions.')
 
 @section('content')
 
@@ -87,21 +87,34 @@
         text-decoration: none;
     }
 
+    .report-heading {
+        display: none;
+    }
+
     @media print {
         .sidebar,
         .header,
         .filter-card,
-        .no-print {
+        .no-print,
+        nav,
+        aside {
             display: none !important;
         }
 
         .main {
             margin: 0 !important;
             padding: 0 !important;
+            width: 100% !important;
         }
 
         body {
-            background: white;
+            background: white !important;
+            font-family: Arial, sans-serif;
+        }
+
+        .report-heading {
+            display: block;
+            margin-bottom: 25px;
         }
 
         .summary-card,
@@ -109,23 +122,57 @@
             box-shadow: none;
             border: 1px solid #ddd;
         }
+
+        .sales-table {
+            width: 100%;
+            min-width: 100%;
+            font-size: 11px;
+        }
+
+        .sales-table th,
+        .sales-table td {
+            padding: 8px;
+        }
+
+        .table-wrapper {
+            overflow: visible;
+        }
+
+        @page {
+            size: landscape;
+            margin: 15mm;
+        }
     }
 </style>
 
 {{-- VALIDATION ERRORS --}}
 @if($errors->any())
-    <div class="alert alert-danger">
+    <div style="background:#fee2e2;color:#991b1b;padding:15px;border-radius:8px;margin-bottom:20px;">
         @foreach($errors->all() as $error)
             <p>{{ $error }}</p>
         @endforeach
     </div>
 @endif
 
-{{-- SALES SUMMARY --}}
+{{-- PRINT HEADING --}}
+<div class="report-heading">
+    <h2>StockWise - Motor Parts Inventory System</h2>
+    <h3>Sales Report</h3>
+    <p>
+        Report Period:
+        {{ request('date_from') ? \Carbon\Carbon::parse(request('date_from'))->format('M d, Y') : 'All Dates' }}
+        -
+        {{ request('date_to') ? \Carbon\Carbon::parse(request('date_to'))->format('M d, Y') : 'Present' }}
+    </p>
+    <p>Generated: {{ now()->format('M d, Y h:i A') }}</p>
+    <hr>
+</div>
+
+{{-- SUMMARY CARDS --}}
 <div class="sales-summary">
 
     <div class="summary-card">
-        <h3>Total Sales</h3>
+        <h3>Total Sales Revenue</h3>
         <h2>₱{{ number_format($totalSales, 2) }}</h2>
     </div>
 
@@ -185,7 +232,7 @@
 {{-- SALES TABLE --}}
 <div class="table-card">
 
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:10px;">
 
         <h3 style="color:#1e3a5f;">Sales Transactions</h3>
 
@@ -252,10 +299,12 @@
 
     </div>
 
+    {{-- PAGINATION --}}
     <div class="pagination no-print">
         {{ $sales->links() }}
     </div>
 
+    {{-- BACK BUTTON --}}
     <div class="no-print" style="margin-top:20px;">
         <a href="{{ route('reports.index') }}"
            class="btn btn-secondary">

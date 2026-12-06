@@ -74,6 +74,7 @@
     }
 
     .report-links a {
+        display: inline-block;
         background: #1e3a5f;
         color: white;
         padding: 12px 17px;
@@ -86,10 +87,44 @@
         background: #34577f;
     }
 
+    .print-button {
+        background: #f59e0b;
+        color: #1e293b;
+        padding: 12px 17px;
+        border: 0;
+        border-radius: 7px;
+        cursor: pointer;
+        font-size: 13px;
+    }
+
     .empty-message {
         color: #64748b;
         padding: 18px 0;
         text-align: center;
+    }
+
+    @media print {
+        .sidebar,
+        .header,
+        .report-links,
+        .no-print {
+            display: none !important;
+        }
+
+        .main {
+            margin: 0 !important;
+            padding: 0 !important;
+        }
+
+        body {
+            background: white !important;
+        }
+
+        .report-card,
+        .report-section {
+            box-shadow: none;
+            border: 1px solid #ddd;
+        }
     }
 </style>
 
@@ -127,10 +162,11 @@
 <div class="report-links">
 
     <a href="{{ route('reports.sales') }}">
-    Sales Report
-</a>
+        Sales Report
+    </a>
 
-    <a href="{{ route('products.index') }}">
+    {{-- CORRECTED INVENTORY REPORT LINK --}}
+    <a href="{{ route('reports.inventory') }}">
         Inventory Records
     </a>
 
@@ -138,12 +174,11 @@
         Stock Movement
     </a>
 
-    <a href="{{ route('stock-transactions.low-stock') }}">
-        Low Stock Report
-    </a>
+    <a href="{{ route('reports.stock-movement') }}">
+    Stock Movement Report
+</a>
 
-    <button onclick="window.print()"
-        style="background:#f59e0b;color:#1e293b;padding:12px 17px;border:0;border-radius:7px;cursor:pointer;">
+    <button onclick="window.print()" class="print-button">
         Print Reports
     </button>
 
@@ -157,6 +192,7 @@
     @if($recentSales->count() > 0)
 
         <table class="report-table">
+
             <thead>
                 <tr>
                     <th>Invoice Number</th>
@@ -168,21 +204,42 @@
             </thead>
 
             <tbody>
+
                 @foreach($recentSales as $sale)
+
                     <tr>
                         <td>{{ $sale->invoice_number }}</td>
-                        <td>{{ $sale->customer_name ?? 'Walk-in Customer' }}</td>
-                        <td>{{ $sale->payment_method ?? 'N/A' }}</td>
-                        <td>₱{{ number_format($sale->total_amount ?? 0, 2) }}</td>
-                        <td>{{ $sale->created_at ? \Carbon\Carbon::parse($sale->created_at)->format('M d, Y h:i A') : 'N/A' }}</td>
+
+                        <td>
+                            {{ $sale->customer_name ?? 'Walk-in Customer' }}
+                        </td>
+
+                        <td>
+                            {{ $sale->payment_method ?? 'N/A' }}
+                        </td>
+
+                        <td>
+                            ₱{{ number_format($sale->total_amount ?? 0, 2) }}
+                        </td>
+
+                        <td>
+                            {{ $sale->created_at
+                                ? \Carbon\Carbon::parse($sale->created_at)->format('M d, Y h:i A')
+                                : 'N/A' }}
+                        </td>
                     </tr>
+
                 @endforeach
+
             </tbody>
+
         </table>
 
     @else
 
-        <p class="empty-message">No sales transactions found.</p>
+        <p class="empty-message">
+            No sales transactions found.
+        </p>
 
     @endif
 
@@ -196,6 +253,7 @@
     @if($lowStockItems->count() > 0)
 
         <table class="report-table">
+
             <thead>
                 <tr>
                     <th>Product Code</th>
@@ -207,18 +265,27 @@
             </thead>
 
             <tbody>
+
                 @foreach($lowStockItems as $product)
+
                     <tr>
                         <td>{{ $product->product_code }}</td>
+
                         <td>{{ $product->product_name }}</td>
+
                         <td>{{ $product->stock_quantity }}</td>
+
                         <td>{{ $product->minimum_stock }}</td>
+
                         <td style="color:#dc2626;font-weight:bold;">
                             Low Stock
                         </td>
                     </tr>
+
                 @endforeach
+
             </tbody>
+
         </table>
 
     @else
