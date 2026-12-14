@@ -1,119 +1,134 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>StockWise | Add Supplier</title>
+@extends('layouts.app')
 
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: Arial, sans-serif;
+@section('title', 'Add Supplier')
+@section('page-heading', 'Add New Supplier')
+@section('page-description', 'Register a new supplier for your motor parts inventory.')
+
+@section('content')
+
+<style>
+    .supplier-form-panel {
+        background: #fff;
+        padding: 30px;
+        border-radius: 12px;
+        max-width: 850px;
+        box-shadow: 0 2px 8px rgba(0,0,0,.04);
+    }
+
+    .supplier-form-panel h2 {
+        color: #1e3a5f;
+        font-size: 20px;
+        margin-bottom: 10px;
+    }
+
+    .form-description {
+        color: #64748b;
+        font-size: 14px;
+        margin-bottom: 25px;
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        color: #334155;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 12px 14px;
+        border: 1px solid #cbd5e1;
+        border-radius: 7px;
+        font-size: 14px;
+        color: #1e293b;
+        background: #fff;
+        outline: none;
+        transition: border-color .2s, box-shadow .2s;
+    }
+
+    .form-control:focus {
+        border-color: #1e3a5f;
+        box-shadow: 0 0 0 3px rgba(30,58,95,.10);
+    }
+
+    textarea.form-control {
+        min-height: 110px;
+        resize: vertical;
+    }
+
+    .error-message {
+        color: #dc2626;
+        font-size: 13px;
+        margin-top: 6px;
+    }
+
+    .form-actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-top: 25px;
+    }
+
+    .form-btn {
+        display: inline-block;
+        padding: 12px 20px;
+        border: none;
+        border-radius: 7px;
+        font-size: 14px;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+    }
+
+    .btn-save {
+        background: #1e3a5f;
+        color: white;
+    }
+
+    .btn-save:hover {
+        background: #34577f;
+    }
+
+    .btn-cancel {
+        background: #e2e8f0;
+        color: #334155;
+    }
+
+    .btn-cancel:hover {
+        background: #cbd5e1;
+    }
+
+    @media(max-width: 650px) {
+        .supplier-form-panel {
+            padding: 20px;
         }
+    }
+</style>
 
-        body {
-            background: #f4f6f9;
-            padding: 40px;
-        }
+<div class="supplier-form-panel">
 
-        .container {
-            max-width: 650px;
-            margin: auto;
-            background: white;
-            padding: 30px;
-            border-radius: 10px;
-            box-shadow: 0 3px 12px rgba(0,0,0,0.08);
-        }
+    <h2>Supplier Information</h2>
 
-        h2 {
-            color: #17324d;
-            margin-bottom: 8px;
-        }
-
-        .subtitle {
-            color: #777;
-            margin-bottom: 25px;
-        }
-
-        .form-group {
-            margin-bottom: 18px;
-        }
-
-        label {
-            display: block;
-            margin-bottom: 7px;
-            font-weight: bold;
-            color: #333;
-        }
-
-        input, textarea {
-            width: 100%;
-            padding: 12px;
-            border: 1px solid #ddd;
-            border-radius: 6px;
-            font-size: 14px;
-        }
-
-        input:focus, textarea:focus {
-            outline: none;
-            border-color: #245bb2;
-        }
-
-        .error {
-            color: #dc3545;
-            display: block;
-            margin-top: 5px;
-        }
-
-        .buttons {
-            display: flex;
-            gap: 10px;
-            margin-top: 25px;
-        }
-
-        button, .back-btn {
-            padding: 12px 20px;
-            border: none;
-            border-radius: 6px;
-            cursor: pointer;
-            text-decoration: none;
-            font-size: 14px;
-        }
-
-        button {
-            background: #245bb2;
-            color: white;
-        }
-
-        button:hover {
-            background: #173f80;
-        }
-
-        .back-btn {
-            background: #e5e7eb;
-            color: #333;
-        }
-    </style>
-</head>
-
-<body>
-
-<div class="container">
-
-    <h2>Add New Supplier</h2>
-    <p class="subtitle">Enter the supplier information below.</p>
+    <p class="form-description">
+        Enter the supplier's contact and business information below.
+    </p>
 
     <form action="{{ route('suppliers.store') }}" method="POST">
         @csrf
 
         @include('suppliers._form')
 
-        <div class="buttons">
-            <button type="submit">Save Supplier</button>
+        <div class="form-actions">
+            <button type="submit" class="form-btn btn-save">
+                Save Supplier
+            </button>
 
-            <a href="{{ route('suppliers.index') }}" class="back-btn">
+            <a href="{{ route('suppliers.index') }}" class="form-btn btn-cancel">
                 Cancel
             </a>
         </div>
@@ -121,5 +136,4 @@
 
 </div>
 
-</body>
-</html>
+@endsection

@@ -1,69 +1,172 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>StockWise | Add Category</title>
-    <style>
-        * { margin:0; padding:0; box-sizing:border-box; font-family:Arial,sans-serif; }
-        body { background:#f1f5f9; color:#1e293b; }
-        .sidebar { position:fixed; width:245px; height:100vh; background:#1e3a5f; color:white; padding:25px 18px; }
-        .brand { font-size:25px; font-weight:bold; margin-bottom:45px; padding-left:10px; }
-        .brand span { color:#f59e0b; }
-        .menu a { display:block; padding:13px; margin-bottom:6px; color:#dbeafe; text-decoration:none; border-radius:7px; }
-        .menu a:hover,.menu a.active { background:#34577f; }
-        .main { margin-left:245px; padding:30px; }
-        .panel { background:white; padding:30px; border-radius:10px; max-width:750px; margin-top:25px; box-shadow:0 2px 8px rgba(0,0,0,.05); }
-        label { display:block; margin:20px 0 8px; font-weight:bold; font-size:14px; }
-        input,textarea { width:100%; padding:12px; border:1px solid #cbd5e1; border-radius:6px; font-size:14px; }
-        textarea { height:120px; resize:vertical; }
-        .btn { display:inline-block; padding:12px 20px; border:0; border-radius:6px; text-decoration:none; cursor:pointer; margin-top:22px; }
-        .save { background:#1e3a5f; color:white; }
-        .back { background:#e2e8f0; color:#334155; }
-        .error { color:#dc2626; font-size:13px; margin-top:6px; }
-        @media(max-width:650px) { .sidebar { position:static; width:100%; height:auto; } .main { margin-left:0; padding:18px; } }
-    </style>
-</head>
-<body>
+@extends('layouts.app')
 
-<aside class="sidebar">
-    <div class="brand">STOCK<span>WISE</span></div>
-    <nav class="menu">
-        <a href="{{ route('dashboard') }}">Dashboard</a>
-        <a href="{{ route('products.index') }}">Products</a>
-        <a href="{{ route('categories.index') }}" class="active">Categories</a>
-    </nav>
-</aside>
+@section('title', 'Add Category')
+@section('page-heading', 'Add Category')
+@section('page-description', 'Create a new motor parts category.')
 
-<main class="main">
-    <h1>Add Category</h1>
-    <p style="color:#64748b;margin-top:8px;">Create a new motor parts category.</p>
+@section('content')
 
-    <div class="panel">
-        <h2>Category Information</h2>
+<style>
+    .category-form-panel {
+        background: #fff;
+        padding: 30px;
+        border-radius: 12px;
+        max-width: 850px;
+        box-shadow: 0 2px 8px rgba(0,0,0,.04);
+    }
 
-        <form action="{{ route('categories.store') }}" method="POST">
-            @csrf
+    .category-form-panel h2 {
+        color: #1e3a5f;
+        font-size: 20px;
+        margin-bottom: 10px;
+    }
 
-            <label>Category Name</label>
-            <input type="text" name="category_name"
-                   value="{{ old('category_name') }}"
-                   placeholder="Enter category name" required maxlength="100">
+    .form-description {
+        color: #64748b;
+        font-size: 14px;
+        margin-bottom: 25px;
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        color: #334155;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 12px 14px;
+        border: 1px solid #cbd5e1;
+        border-radius: 7px;
+        font-size: 14px;
+        color: #1e293b;
+        background: #fff;
+        outline: none;
+        transition: border-color .2s, box-shadow .2s;
+    }
+
+    .form-control:focus {
+        border-color: #1e3a5f;
+        box-shadow: 0 0 0 3px rgba(30,58,95,.10);
+    }
+
+    textarea.form-control {
+        min-height: 130px;
+        resize: vertical;
+    }
+
+    .error-message {
+        color: #dc2626;
+        font-size: 13px;
+        margin-top: 6px;
+    }
+
+    .form-actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-top: 25px;
+    }
+
+    .form-btn {
+        display: inline-block;
+        padding: 12px 20px;
+        border: none;
+        border-radius: 7px;
+        font-size: 14px;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+    }
+
+    .btn-save {
+        background: #1e3a5f;
+        color: white;
+    }
+
+    .btn-save:hover {
+        background: #34577f;
+    }
+
+    .btn-cancel {
+        background: #e2e8f0;
+        color: #334155;
+    }
+
+    .btn-cancel:hover {
+        background: #cbd5e1;
+    }
+
+    @media(max-width: 650px) {
+        .category-form-panel {
+            padding: 20px;
+        }
+    }
+</style>
+
+<div class="category-form-panel">
+
+    <h2>Category Information</h2>
+
+    <p class="form-description">
+        Enter the details below to register a new product category.
+    </p>
+
+    <form action="{{ route('categories.store') }}" method="POST">
+        @csrf
+
+        <div class="form-group">
+            <label for="category_name">Category Name</label>
+
+            <input
+                type="text"
+                id="category_name"
+                name="category_name"
+                class="form-control"
+                value="{{ old('category_name') }}"
+                placeholder="Enter category name"
+                maxlength="100"
+                required
+            >
+
             @error('category_name')
-                <div class="error">{{ $message }}</div>
+                <div class="error-message">{{ $message }}</div>
             @enderror
+        </div>
 
-            <label>Description</label>
-            <textarea name="description" placeholder="Enter category description">{{ old('description') }}</textarea>
+        <div class="form-group">
+            <label for="description">Description</label>
+
+            <textarea
+                id="description"
+                name="description"
+                class="form-control"
+                placeholder="Enter category description"
+            >{{ old('description') }}</textarea>
+
             @error('description')
-                <div class="error">{{ $message }}</div>
+                <div class="error-message">{{ $message }}</div>
             @enderror
+        </div>
 
-            <button type="submit" class="btn save">Save Category</button>
-            <a href="{{ route('categories.index') }}" class="btn back">Cancel</a>
-        </form>
-    </div>
-</main>
+        <div class="form-actions">
+            <button type="submit" class="form-btn btn-save">
+                Save Category
+            </button>
 
-</body>
-</html>
+            <a href="{{ route('categories.index') }}" class="form-btn btn-cancel">
+                Cancel
+            </a>
+        </div>
+
+    </form>
+
+</div>
+
+@endsection

@@ -1,77 +1,185 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>StockWise | Category Details</title>
-    <style>
-        * { margin:0; padding:0; box-sizing:border-box; font-family:Arial,sans-serif; }
-        body { background:#f1f5f9; color:#1e293b; }
-        .sidebar { position:fixed; width:245px; height:100vh; background:#1e3a5f; color:white; padding:25px 18px; }
-        .brand { font-size:25px; font-weight:bold; margin-bottom:45px; padding-left:10px; }
-        .brand span { color:#f59e0b; }
-        .menu a { display:block; padding:13px; margin-bottom:6px; color:#dbeafe; text-decoration:none; border-radius:7px; }
-        .menu a:hover,.menu a.active { background:#34577f; }
-        .main { margin-left:245px; padding:30px; }
-        .panel { background:white; padding:30px; border-radius:10px; margin-top:25px; box-shadow:0 2px 8px rgba(0,0,0,.05); }
-        .info { margin-top:22px; }
-        .info label { color:#64748b; font-size:13px; display:block; margin-bottom:7px; }
-        .info p { font-weight:bold; overflow-wrap:anywhere; }
-        .btn { display:inline-block; padding:11px 18px; border-radius:6px; text-decoration:none; margin-top:25px; }
-        .back { background:#e2e8f0; color:#334155; }
-        .edit { background:#1e3a5f; color:white; }
-        table { width:100%; border-collapse:collapse; margin-top:20px; }
-        th,td { padding:13px; text-align:left; border-bottom:1px solid #e2e8f0; }
-        th { background:#f8fafc; }
-        @media(max-width:650px) { .sidebar { position:static; width:100%; height:auto; } .main { margin-left:0; padding:18px; } .panel { overflow-x:auto; } table { min-width:500px; } }
-    </style>
-</head>
-<body>
+@extends('layouts.app')
 
-<aside class="sidebar">
-    <div class="brand">STOCK<span>WISE</span></div>
-    <nav class="menu">
-        <a href="{{ route('dashboard') }}">Dashboard</a>
-        <a href="{{ route('products.index') }}">Products</a>
-        <a href="{{ route('categories.index') }}" class="active">Categories</a>
-    </nav>
-</aside>
+@section('title', 'Category Details')
+@section('page-heading', 'Category Details')
+@section('page-description', 'View category information and associated products.')
 
-<main class="main">
-    <h1>Category Details</h1>
-    <p style="color:#64748b;margin-top:8px;">View category information and associated products.</p>
+@section('content')
 
-    <div class="panel">
-        <h2>{{ $category->category_name }}</h2>
+<style>
+    .category-panel {
+        background: #fff;
+        padding: 25px;
+        border-radius: 12px;
+        box-shadow: 0 2px 8px rgba(0,0,0,.04);
+        margin-bottom: 25px;
+    }
 
-        <div class="info">
+    .category-panel h2 {
+        color: #1e3a5f;
+        font-size: 20px;
+        margin-bottom: 20px;
+    }
+
+    .category-info-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 22px;
+    }
+
+    .info-item label {
+        display: block;
+        color: #64748b;
+        font-size: 13px;
+        margin-bottom: 7px;
+    }
+
+    .info-item p {
+        color: #1e293b;
+        font-weight: 600;
+        overflow-wrap: anywhere;
+    }
+
+    .category-actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 25px;
+        flex-wrap: wrap;
+    }
+
+    .category-btn {
+        display: inline-block;
+        padding: 11px 18px;
+        border-radius: 7px;
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 600;
+        border: none;
+    }
+
+    .btn-back {
+        background: #e2e8f0;
+        color: #334155;
+    }
+
+    .btn-edit {
+        background: #1e3a5f;
+        color: white;
+    }
+
+    .btn-edit:hover {
+        background: #34577f;
+    }
+
+    .btn-back:hover {
+        background: #cbd5e1;
+    }
+
+    .products-table-wrapper {
+        width: 100%;
+        overflow-x: auto;
+    }
+
+    .products-table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 600px;
+    }
+
+    .products-table th,
+    .products-table td {
+        padding: 14px;
+        text-align: left;
+        border-bottom: 1px solid #e2e8f0;
+        font-size: 14px;
+    }
+
+    .products-table th {
+        background: #f8fafc;
+        color: #475569;
+        font-weight: 600;
+    }
+
+    .products-table td {
+        color: #334155;
+    }
+
+    .stock-badge {
+        display: inline-block;
+        padding: 5px 10px;
+        border-radius: 20px;
+        background: #dcfce7;
+        color: #166534;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .empty-message {
+        text-align: center !important;
+        color: #64748b !important;
+        padding: 25px !important;
+    }
+
+    @media (max-width: 650px) {
+        .category-info-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .category-panel {
+            padding: 18px;
+        }
+    }
+</style>
+
+<div class="category-panel">
+
+    <h2>{{ $category->category_name }}</h2>
+
+    <div class="category-info-grid">
+
+        <div class="info-item">
             <label>Category ID</label>
             <p>{{ $category->id }}</p>
         </div>
 
-        <div class="info">
+        <div class="info-item">
             <label>Category Name</label>
             <p>{{ $category->category_name }}</p>
         </div>
 
-        <div class="info">
+        <div class="info-item">
             <label>Description</label>
             <p>{{ $category->description ?: 'No description available.' }}</p>
         </div>
 
-        <div class="info">
+        <div class="info-item">
             <label>Date Created</label>
             <p>{{ $category->created_at?->format('F d, Y') ?? 'N/A' }}</p>
         </div>
 
-        <a href="{{ route('categories.index') }}" class="btn back">Back</a>
-        <a href="{{ route('categories.edit', $category->id) }}" class="btn edit">Edit Category</a>
     </div>
 
-    <div class="panel">
-        <h2>Products Under This Category</h2>
+    <div class="category-actions">
+        <a href="{{ route('categories.index') }}" class="category-btn btn-back">
+            Back
+        </a>
 
-        <table>
+        @if(auth()->user()->role === 'admin')
+            <a href="{{ route('categories.edit', $category->id) }}"
+               class="category-btn btn-edit">
+                Edit Category
+            </a>
+        @endif
+    </div>
+
+</div>
+
+<div class="category-panel">
+
+    <h2>Products Under This Category</h2>
+
+    <div class="products-table-wrapper">
+        <table class="products-table">
             <thead>
                 <tr>
                     <th>Product Code</th>
@@ -80,23 +188,35 @@
                     <th>Stock Quantity</th>
                 </tr>
             </thead>
+
             <tbody>
                 @forelse($category->products as $product)
                     <tr>
                         <td>{{ $product->product_code }}</td>
+
                         <td>{{ $product->product_name }}</td>
-                        <td>₱{{ number_format($product->selling_price, 2) }}</td>
-                        <td>{{ $product->stock_quantity }}</td>
+
+                        <td>
+                            ₱{{ number_format($product->selling_price, 2) }}
+                        </td>
+
+                        <td>
+                            <span class="stock-badge">
+                                {{ $product->stock_quantity }}
+                            </span>
+                        </td>
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="4" style="text-align:center;">No products assigned to this category.</td>
+                        <td colspan="4" class="empty-message">
+                            No products assigned to this category.
+                        </td>
                     </tr>
                 @endforelse
             </tbody>
         </table>
     </div>
-</main>
 
-</body>
-</html>
+</div>
+
+@endsection
