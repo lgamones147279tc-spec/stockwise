@@ -104,6 +104,64 @@
         font-size: 12px;
         margin-top: 6px;
     }
+
+    .restock-panel {
+        display: none;
+        background: #eff6ff;
+        border: 1px solid #bfdbfe;
+        border-left: 4px solid #2563eb;
+        padding: 18px;
+        border-radius: 8px;
+        margin-bottom: 22px;
+    }
+
+    .restock-panel h3 {
+        color: #1e40af;
+        font-size: 16px;
+        margin-bottom: 12px;
+    }
+
+    .restock-details {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+    }
+
+    .restock-detail {
+        background: #fff;
+        padding: 12px;
+        border-radius: 7px;
+    }
+
+    .restock-detail small {
+        display: block;
+        color: #64748b;
+        font-size: 12px;
+    }
+
+    .restock-detail strong {
+        display: block;
+        color: #1e3a5f;
+        font-size: 20px;
+        margin-top: 5px;
+    }
+
+    .suggestion-message {
+        color: #166534;
+        font-size: 13px;
+        font-weight: bold;
+        margin-top: 14px;
+    }
+
+    @media(max-width: 600px) {
+        .transaction-container {
+            padding: 18px;
+        }
+
+        .restock-details {
+            grid-template-columns: 1fr;
+        }
+    }
 </style>
 
 <div class="transaction-container">
@@ -165,7 +223,9 @@
 
                 @foreach($products as $product)
                     <option value="{{ $product->id }}"
-                        {{ old('product_id', request('product_id')) == $product->id ? 'selected' : '' }}>
+                        data-stock="{{ $product->stock_quantity ?? 0 }}"
+                        data-minimum="{{ $product->minimum_stock ?? 0 }}"
+                        {{ old('product_id', $selectedProduct ?? request('product_id')) == $product->id ? 'selected' : '' }}>
 
                         {{ $product->product_code }}
                         - {{ $product->product_name }}
@@ -181,6 +241,38 @@
             @enderror
         </div>
 
+        <!-- SMART RESTOCK RECOMMENDATION -->
+        <div class="restock-panel" id="restockPanel">
+
+            <h3>Smart Restock Recommendation</h3>
+
+            <div class="restock-details">
+
+                <div class="restock-detail">
+                    <small>Current Stock</small>
+                    <strong id="currentStock">0</strong>
+                </div>
+
+                <div class="restock-detail">
+                    <small>Minimum Stock</small>
+                    <strong id="minimumStock">0</strong>
+                </div>
+
+                <div class="restock-detail">
+                    <small>Suggested Quantity</small>
+                    <strong id="suggestedStock" style="color:#16a34a;">
+                        0
+                    </strong>
+                </div>
+
+            </div>
+
+            <div class="suggestion-message" id="suggestionMessage">
+                Restocking is recommended.
+            </div>
+
+        </div>
+
         <div class="form-group">
             <label for="quantity">Quantity</label>
 
@@ -190,11 +282,11 @@
                    class="form-control"
                    min="1"
                    step="1"
-                   value="{{ old('quantity') }}"
+                   value="{{ old('quantity', $suggestedQuantity ?? '') }}"
                    placeholder="Enter quantity"
                    required>
 
-            <p class="form-note">
+            <p class="form-note" id="quantityNote">
                 For Stock In, enter the quantity received.
                 For Stock Out, enter the quantity released.
                 For Adjustment, enter the actual counted stock.
@@ -229,5 +321,96 @@
     </form>
 
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    const productSelect = document.getElementById('product_id');
+    const transactionType = document.getElementById('transaction_type');
+    const quantityInput = document.getElementById('quantity');
+
+    const restockPanel = document.getElementById('restockPanel');
+
+    const currentStockDisplay = document.getElementById('currentStock');
+    const minimumStockDisplay = document.getElementById('minimumStock');
+    const suggestedStockDisplay = document.getElementById('suggestedStock');
+
+    const suggestionMessage = document.getElementById('suggestionMessage');
+
+    const remarks = document.getElementById('remarks');
+
+    const initialSuggestedQuantity = @json($suggestedQuantity ?? null);
+
+    function updateRecommendation() {
+
+        const selectedOption = productSelect.options[productSelect.selectedIndex];
+
+        if (!selectedOption || !selectedOption.value) {
+            restockPanel.style.display = 'none';
+            return;
+        }
+
+        if (transactionType.value !== 'stock_in') {
+            restockPanel.style.display = 'none';
+            return;
+        }
+
+        const currentStock = Number(selectedOption.dataset.stock || 0);
+        const minimumStock = Number(selectedOption.dataset.minimum || 0);
+
+        const targetStock = Math.max(1, minimumStock * 2);
+
+        const suggestedQuantity = Math.max(
+            1,
+            targetStock - currentStock
+        );
+
+        currentStockDisplay.textContent = currentStock;
+        minimumStockDisplay.textContent = minimumStock;
+        suggestedStockDisplay.textContent = suggestedQuantity;
+
+        restockPanel.style.display = 'block';
+
+        suggestionMessage.textContent =
+            'Recommended: Add ' + suggestedQuantity +
+            ' units to reach a target stock of ' + targetStock + ' units.';
+
+        // Only prefill automatically for a fresh recommendation.
+        // Do not overwrite the user's quantity while editing.
+        if (
+            initialSuggestedQuantity !== null &&
+            quantityInput.value === ''
+        ) {
+            quantityInput.value = initialSuggestedQuantity;
+        }
+
+        if (!quantityInput.value) {
+            quantityInput.value = suggestedQuantity;
+        }
+
+        if (!remarks.value.trim()) {
+            remarks.value = 'Smart Restock Recommendation: Suggested quantity ' +
+                suggestedQuantity + ' units.';
+        }
+    }
+
+    productSelect.addEventListener('change', function () {
+        quantityInput.value = '';
+        remarks.value = '';
+        updateRecommendation();
+    });
+
+    transactionType.addEventListener('change', function () {
+        if (transactionType.value !== 'stock_in') {
+            restockPanel.style.display = 'none';
+        } else {
+            updateRecommendation();
+        }
+    });
+
+    updateRecommendation();
+
+});
+</script>
 
 @endsection
