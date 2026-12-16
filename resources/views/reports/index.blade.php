@@ -7,6 +7,13 @@
 @section('content')
 
 <style>
+    .report-container {
+        width: 100%;
+        max-width: 100%;
+        box-sizing: border-box;
+    }
+
+    /* SUMMARY CARDS */
     .report-grid {
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
@@ -15,60 +22,34 @@
     }
 
     .report-card {
-        background: white;
+        background: #fff;
         padding: 23px;
-        border-radius: 10px;
-        box-shadow: 0 2px 8px rgba(0,0,0,.04);
+        border-radius: 12px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
         border-left: 4px solid #1e3a5f;
+        box-sizing: border-box;
     }
 
     .report-card h3 {
         color: #64748b;
         font-size: 13px;
-        margin-bottom: 12px;
+        font-weight: 600;
+        margin: 0 0 12px;
     }
 
     .report-card h2 {
         font-size: 25px;
         color: #1e3a5f;
+        font-weight: 700;
+        margin: 0;
+        overflow-wrap: anywhere;
     }
 
-    .report-section {
-        background: white;
-        padding: 23px;
-        border-radius: 10px;
-        margin-bottom: 25px;
-        box-shadow: 0 2px 8px rgba(0,0,0,.04);
-        overflow-x: auto;
-    }
-
-    .report-section h3 {
-        margin-bottom: 18px;
-        color: #1e3a5f;
-    }
-
-    .report-table {
-        width: 100%;
-        border-collapse: collapse;
-        font-size: 13px;
-        min-width: 550px;
-    }
-
-    .report-table th,
-    .report-table td {
-        padding: 13px;
-        text-align: left;
-        border-bottom: 1px solid #e2e8f0;
-    }
-
-    .report-table th {
-        background: #f1f5f9;
-        color: #475569;
-    }
-
+    /* REPORT NAVIGATION */
     .report-links {
         display: flex;
         flex-wrap: wrap;
+        align-items: center;
         gap: 12px;
         margin-bottom: 25px;
     }
@@ -76,33 +57,150 @@
     .report-links a {
         display: inline-block;
         background: #1e3a5f;
-        color: white;
-        padding: 12px 17px;
+        color: #fff;
+        padding: 11px 17px;
         text-decoration: none;
-        border-radius: 7px;
+        border-radius: 6px;
         font-size: 13px;
+        font-weight: 600;
+        transition: 0.2s;
     }
 
     .report-links a:hover {
-        background: #34577f;
+        background: #f59e0b;
+        color: #1e293b;
     }
 
     .print-button {
         background: #f59e0b;
         color: #1e293b;
-        padding: 12px 17px;
-        border: 0;
-        border-radius: 7px;
+        padding: 11px 17px;
+        border: none;
+        border-radius: 6px;
         cursor: pointer;
         font-size: 13px;
+        font-weight: 600;
+        transition: 0.2s;
+    }
+
+    .print-button:hover {
+        background: #d97706;
+        color: #fff;
+    }
+
+    /* REPORT SECTIONS */
+    .report-section {
+        background: #fff;
+        padding: 25px;
+        border-radius: 12px;
+        margin-bottom: 25px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+        width: 100%;
+        max-width: 100%;
+        box-sizing: border-box;
+    }
+
+    .report-section h3 {
+        margin: 0 0 18px;
+        color: #1e3a5f;
+        font-size: 18px;
+        font-weight: 700;
+    }
+
+    /* TABLE SCROLLBAR */
+    .report-table-wrapper {
+        width: 100%;
+        max-width: 100%;
+        overflow-x: auto;
+        overflow-y: hidden;
+        border-radius: 8px;
+    }
+
+    .report-table-wrapper::-webkit-scrollbar {
+        height: 9px;
+    }
+
+    .report-table-wrapper::-webkit-scrollbar-track {
+        background: #e2e8f0;
+        border-radius: 10px;
+    }
+
+    .report-table-wrapper::-webkit-scrollbar-thumb {
+        background: #94a3b8;
+        border-radius: 10px;
+    }
+
+    .report-table-wrapper::-webkit-scrollbar-thumb:hover {
+        background: #64748b;
+    }
+
+    .report-table {
+        width: 100%;
+        min-width: 750px;
+        border-collapse: collapse;
+        table-layout: fixed;
+        font-size: 13px;
+    }
+
+    .report-table th,
+    .report-table td {
+        padding: 14px;
+        text-align: left;
+        border-bottom: 1px solid #e2e8f0;
+        overflow-wrap: anywhere;
+    }
+
+    .report-table th {
+        background: #1e3a5f;
+        color: #fff;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .report-table tbody tr:hover {
+        background: #f8fafc;
+    }
+
+    .report-table th:nth-child(1) { width: 22%; }
+    .report-table th:nth-child(2) { width: 20%; }
+    .report-table th:nth-child(3) { width: 18%; }
+    .report-table th:nth-child(4) { width: 18%; }
+    .report-table th:nth-child(5) { width: 22%; }
+
+    /* LOW STOCK STATUS */
+    .low-stock-badge {
+        display: inline-block;
+        background: #fee2e2;
+        color: #b91c1c;
+        padding: 5px 11px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+        white-space: nowrap;
     }
 
     .empty-message {
         color: #64748b;
-        padding: 18px 0;
+        padding: 25px 10px;
         text-align: center;
+        font-size: 14px;
     }
 
+    @media (max-width: 600px) {
+        .report-section {
+            padding: 15px;
+        }
+
+        .report-card {
+            padding: 18px;
+        }
+
+        .report-card h2 {
+            font-size: 22px;
+        }
+    }
+
+    /* PRINT DESIGN */
     @media print {
         .sidebar,
         .header,
@@ -114,69 +212,85 @@
         .main {
             margin: 0 !important;
             padding: 0 !important;
+            width: 100% !important;
         }
 
         body {
-            background: white !important;
+            background: #fff !important;
+        }
+
+        .report-container {
+            width: 100% !important;
+        }
+
+        .report-grid {
+            grid-template-columns: repeat(2, 1fr);
         }
 
         .report-card,
         .report-section {
             box-shadow: none;
             border: 1px solid #ddd;
+            break-inside: avoid;
+        }
+
+        .report-table-wrapper {
+            overflow: visible !important;
+        }
+
+        .report-table {
+            min-width: 100% !important;
+            font-size: 10px;
         }
     }
 </style>
 
-{{-- REPORT SUMMARY --}}
-<div class="report-grid">
+<div class="report-container">
 
-    <div class="report-card">
-        <h3>Total Sales</h3>
-        <h2>₱{{ number_format($totalSales, 2) }}</h2>
+    {{-- REPORT SUMMARY --}}
+    <div class="report-grid">
+
+        <div class="report-card">
+            <h3>Total Sales</h3>
+            <h2>₱{{ number_format($totalSales, 2) }}</h2>
+        </div>
+
+        <div class="report-card">
+            <h3>Total Transactions</h3>
+            <h2>{{ number_format($totalTransactions) }}</h2>
+        </div>
+
+        <div class="report-card">
+            <h3>Total Products</h3>
+            <h2>{{ number_format($totalProducts) }}</h2>
+        </div>
+
+        <div class="report-card">
+            <h3>Low Stock Products</h3>
+            <h2>{{ number_format($lowStockProducts) }}</h2>
+        </div>
+
+        <div class="report-card">
+            <h3>Inventory Value</h3>
+            <h2>₱{{ number_format($inventoryValue, 2) }}</h2>
+        </div>
+
     </div>
 
-    <div class="report-card">
-        <h3>Total Transactions</h3>
-        <h2>{{ number_format($totalTransactions) }}</h2>
-    </div>
-
-    <div class="report-card">
-        <h3>Total Products</h3>
-        <h2>{{ number_format($totalProducts) }}</h2>
-    </div>
-
-    <div class="report-card">
-        <h3>Low Stock Products</h3>
-        <h2>{{ number_format($lowStockProducts) }}</h2>
-    </div>
-
-    <div class="report-card">
-        <h3>Inventory Value</h3>
-        <h2>₱{{ number_format($inventoryValue, 2) }}</h2>
-    </div>
-
-</div>
-
-{{-- REPORT NAVIGATION --}}
+    {{-- REPORT NAVIGATION --}}
 <div class="report-links">
 
     <a href="{{ route('reports.sales') }}">
         Sales Report
     </a>
 
-    {{-- CORRECTED INVENTORY REPORT LINK --}}
     <a href="{{ route('reports.inventory') }}">
         Inventory Records
     </a>
 
     <a href="{{ route('stock-transactions.index') }}">
-        Stock Movement
+        Stock History
     </a>
-
-    <a href="{{ route('reports.stock-movement') }}">
-    Stock Movement Report
-</a>
 
     <button onclick="window.print()" class="print-button">
         Print Reports
@@ -184,117 +298,129 @@
 
 </div>
 
-{{-- RECENT SALES --}}
-<div class="report-section">
+    {{-- RECENT SALES --}}
+    <div class="report-section">
 
-    <h3>Recent Sales Transactions</h3>
+        <h3>Recent Sales Transactions</h3>
 
-    @if($recentSales->count() > 0)
+        @if($recentSales->count() > 0)
 
-        <table class="report-table">
+            <div class="report-table-wrapper">
 
-            <thead>
-                <tr>
-                    <th>Invoice Number</th>
-                    <th>Customer</th>
-                    <th>Payment Method</th>
-                    <th>Total Amount</th>
-                    <th>Date</th>
-                </tr>
-            </thead>
+                <table class="report-table">
 
-            <tbody>
+                    <thead>
+                        <tr>
+                            <th>Invoice Number</th>
+                            <th>Customer</th>
+                            <th>Payment Method</th>
+                            <th>Total Amount</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
 
-                @foreach($recentSales as $sale)
+                    <tbody>
 
-                    <tr>
-                        <td>{{ $sale->invoice_number }}</td>
+                        @foreach($recentSales as $sale)
 
-                        <td>
-                            {{ $sale->customer_name ?? 'Walk-in Customer' }}
-                        </td>
+                            <tr>
+                                <td>{{ $sale->invoice_number }}</td>
 
-                        <td>
-                            {{ $sale->payment_method ?? 'N/A' }}
-                        </td>
+                                <td>
+                                    {{ $sale->customer_name ?? 'Walk-in Customer' }}
+                                </td>
 
-                        <td>
-                            ₱{{ number_format($sale->total_amount ?? 0, 2) }}
-                        </td>
+                                <td>
+                                    {{ $sale->payment_method ?? 'N/A' }}
+                                </td>
 
-                        <td>
-                            {{ $sale->created_at
-                                ? \Carbon\Carbon::parse($sale->created_at)->format('M d, Y h:i A')
-                                : 'N/A' }}
-                        </td>
-                    </tr>
+                                <td>
+                                    ₱{{ number_format($sale->total_amount ?? 0, 2) }}
+                                </td>
 
-                @endforeach
+                                <td>
+                                    {{ $sale->created_at
+                                        ? \Carbon\Carbon::parse($sale->created_at)->format('M d, Y h:i A')
+                                        : 'N/A' }}
+                                </td>
+                            </tr>
 
-            </tbody>
+                        @endforeach
 
-        </table>
+                    </tbody>
 
-    @else
+                </table>
 
-        <p class="empty-message">
-            No sales transactions found.
-        </p>
+            </div>
 
-    @endif
+        @else
 
-</div>
+            <p class="empty-message">
+                No sales transactions found.
+            </p>
 
-{{-- LOW STOCK PRODUCTS --}}
-<div class="report-section">
+        @endif
 
-    <h3>Low Stock Products</h3>
+    </div>
 
-    @if($lowStockItems->count() > 0)
+    {{-- LOW STOCK PRODUCTS --}}
+    <div class="report-section">
 
-        <table class="report-table">
+        <h3>Low Stock Products</h3>
 
-            <thead>
-                <tr>
-                    <th>Product Code</th>
-                    <th>Product Name</th>
-                    <th>Available Stock</th>
-                    <th>Minimum Stock</th>
-                    <th>Status</th>
-                </tr>
-            </thead>
+        @if($lowStockItems->count() > 0)
 
-            <tbody>
+            <div class="report-table-wrapper">
 
-                @foreach($lowStockItems as $product)
+                <table class="report-table">
 
-                    <tr>
-                        <td>{{ $product->product_code }}</td>
+                    <thead>
+                        <tr>
+                            <th>Product Code</th>
+                            <th>Product Name</th>
+                            <th>Available Stock</th>
+                            <th>Minimum Stock</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
 
-                        <td>{{ $product->product_name }}</td>
+                    <tbody>
 
-                        <td>{{ $product->stock_quantity }}</td>
+                        @foreach($lowStockItems as $product)
 
-                        <td>{{ $product->minimum_stock }}</td>
+                            <tr>
+                                <td>{{ $product->product_code }}</td>
 
-                        <td style="color:#dc2626;font-weight:bold;">
-                            Low Stock
-                        </td>
-                    </tr>
+                                <td>{{ $product->product_name }}</td>
 
-                @endforeach
+                                <td>{{ $product->stock_quantity }}</td>
 
-            </tbody>
+                                <td>{{ $product->minimum_stock }}</td>
 
-        </table>
+                                <td>
+                                    <span class="low-stock-badge">
+                                        Low Stock
+                                    </span>
+                                </td>
+                            </tr>
 
-    @else
+                        @endforeach
 
-        <p class="empty-message">
-            No low-stock products found.
-        </p>
+                    </tbody>
 
-    @endif
+                </table>
+
+            </div>
+
+        @else
+
+            <p class="empty-message">
+                No low-stock products found.
+            </p>
+
+        @endif
+
+    </div>
 
 </div>
 
