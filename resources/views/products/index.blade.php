@@ -42,6 +42,66 @@
         color: #fff;
     }
 
+    /* SEARCH DESIGN */
+    .search-container {
+        margin-bottom: 22px;
+    }
+
+    .search-form {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .search-input {
+        flex: 1;
+        min-width: 220px;
+        padding: 12px 15px;
+        border: 1px solid #cbd5e1;
+        border-radius: 7px;
+        font-size: 14px;
+        outline: none;
+    }
+
+    .search-input:focus {
+        border-color: #3b82f6;
+        box-shadow: 0 0 0 2px rgba(37,99,235,.1);
+    }
+
+    .search-btn {
+        background: #1e3a5f;
+        color: white;
+        padding: 11px 20px;
+        border: none;
+        border-radius: 7px;
+        cursor: pointer;
+        font-weight: bold;
+    }
+
+    .search-btn:hover {
+        background: #34577f;
+    }
+
+    .clear-btn {
+        background: #e2e8f0;
+        color: #334155;
+        padding: 11px 20px;
+        border-radius: 7px;
+        text-decoration: none;
+        font-weight: bold;
+    }
+
+    .clear-btn:hover {
+        background: #cbd5e1;
+        color: #1e293b;
+    }
+
+    .search-info {
+        color: #64748b;
+        font-size: 13px;
+        margin-top: 10px;
+    }
+
     .table-wrapper {
         overflow-x: auto;
     }
@@ -115,6 +175,31 @@
         border-radius: 7px;
         margin-bottom: 15px;
     }
+
+    .alert-error {
+        background: #fee2e2;
+        color: #991b1b;
+        padding: 12px;
+        border-radius: 7px;
+        margin-bottom: 15px;
+    }
+
+    @media(max-width: 600px) {
+        .products-container {
+            padding: 15px;
+        }
+
+        .search-form {
+            flex-direction: column;
+        }
+
+        .search-input,
+        .search-btn,
+        .clear-btn {
+            width: 100%;
+            text-align: center;
+        }
+    }
 </style>
 
 <div class="products-container">
@@ -133,14 +218,67 @@
         @endif
     </div>
 
+    {{-- SUCCESS MESSAGE --}}
     @if(session('success'))
         <div class="alert-success">
             {{ session('success') }}
         </div>
     @endif
 
+    {{-- ERROR MESSAGE --}}
+    @if(session('error'))
+        <div class="alert-error">
+            {{ session('error') }}
+        </div>
+    @endif
+
+    {{-- PRODUCT SEARCH --}}
+    <div class="search-container">
+
+        <form action="{{ route('products.index') }}"
+              method="GET"
+              class="search-form">
+
+            <input
+                type="text"
+                name="search"
+                class="search-input"
+                placeholder="Search by Product Code or Product Name..."
+                value="{{ $search }}"
+            >
+
+            <button type="submit" class="search-btn">
+                Search
+            </button>
+
+            @if($search)
+                <a href="{{ route('products.index') }}"
+                   class="clear-btn">
+                    Clear
+                </a>
+            @endif
+
+        </form>
+
+        @if($search)
+            <p class="search-info">
+                Search results for:
+                <strong>{{ $search }}</strong>
+                — {{ $products->total() }} product(s) found.
+            </p>
+        @else
+            <p class="search-info">
+                Showing {{ $products->total() }} registered product(s).
+            </p>
+        @endif
+
+    </div>
+
+    {{-- PRODUCT TABLE --}}
     <div class="table-wrapper">
+
         <table class="products-table">
+
             <thead>
                 <tr>
                     <th>Product Code</th>
@@ -155,7 +293,9 @@
             </thead>
 
             <tbody>
+
                 @forelse($products as $product)
+
                     <tr>
                         <td>{{ $product->product_code }}</td>
 
@@ -190,6 +330,7 @@
                         </td>
 
                         <td>
+
                             <a href="{{ route('products.show', $product->id) }}"
                                class="action-btn view-btn">
                                 View
@@ -214,21 +355,37 @@
                                     <button type="submit" class="action-btn delete-btn">
                                         Delete
                                     </button>
+
                                 </form>
 
                             @endif
+
                         </td>
                     </tr>
 
                 @empty
+
                     <tr>
                         <td colspan="8" class="empty-message">
-                            No products found.
+                            @if($search)
+                                No products found matching "{{ $search }}".
+                            @else
+                                No products found.
+                            @endif
                         </td>
                     </tr>
+
                 @endforelse
+
             </tbody>
+
         </table>
+
+    </div>
+
+    {{-- PAGINATION --}}
+    <div style="margin-top: 20px;">
+        {{ $products->links() }}
     </div>
 
 </div>

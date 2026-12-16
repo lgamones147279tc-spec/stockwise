@@ -9,14 +9,23 @@ use Illuminate\Http\Request;
 
 class ProductController extends Controller
 {
-    // Display all products
-    public function index()
+    // Display and search products
+    public function index(Request $request)
     {
-        $products = Product::with(['category', 'supplier'])
-            ->latest()
-            ->paginate(10);
+        $search = $request->input('search');
 
-        return view('products.index', compact('products'));
+        $products = Product::with(['category', 'supplier'])
+            ->when($search, function ($query, $search) {
+                $query->where(function ($q) use ($search) {
+                    $q->where('product_code', 'LIKE', "%{$search}%")
+                      ->orWhere('product_name', 'LIKE', "%{$search}%");
+                });
+            })
+            ->latest()
+            ->paginate(10)
+            ->withQueryString();
+
+        return view('products.index', compact('products', 'search'));
     }
 
     // Show create product form
@@ -81,11 +90,11 @@ class ProductController extends Controller
             'supplier_id' => 'required|exists:suppliers,id',
             'purchase_price' => 'required|numeric|min:0',
             'selling_price' => 'required|numeric|min:0',
-            'stock_quantity' => 'required|integer|min:0',
             'minimum_stock' => 'required|integer|min:0',
             'description' => 'nullable|string',
         ]);
 
+        // Current stock is not changed through product editing.
         $product->update($validated);
 
         return redirect()
@@ -95,18 +104,18 @@ class ProductController extends Controller
 
     // Delete product
     public function destroy($id)
-{
-    $product = Product::findOrFail($id);
+    {
+        $product = Product::findOrFail($id);
 
-    // Check if the product has stock transactions
-    if ($product->stockTransactions()->exists()) {
+        // Check if the product has stock transactions
+        if ($product->stockTransactions()->exists()) {
+            return redirect()->route('products.index')
+                ->with('error', 'Cannot delete this product because it has existing stock transactions.');
+        }
+
+        $product->delete();
+
         return redirect()->route('products.index')
-            ->with('error', 'Cannot delete this product because it has existing stock transactions.');
+            ->with('success', 'Product deleted successfully!');
     }
-
-    $product->delete();
-
-    return redirect()->route('products.index')
-        ->with('success', 'Product deleted successfully!');
-}
 }
