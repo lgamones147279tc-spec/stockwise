@@ -3,10 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <link rel="icon"
-      type="image/png"
-      href="{{ asset('images/stockwise-favicon.png') }}">
-      
+          type="image/png"
+          href="{{ asset('images/stockwise-favicon.png') }}">
+
     <title>StockWise | @yield('title', 'Inventory Management')</title>
 
     <style>
@@ -294,6 +295,107 @@
             background: #bb2d3b;
         }
 
+        /* LOGOUT CONFIRMATION MODAL */
+
+        .logout-modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 1000000;
+            background: rgba(0, 0, 0, 0.55);
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .logout-modal.show {
+            display: flex;
+        }
+
+        .logout-modal-content {
+            background: white;
+            width: 100%;
+            max-width: 400px;
+            padding: 30px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 10px 35px rgba(0,0,0,0.2);
+            animation: modalAppear 0.2s ease;
+        }
+
+        .logout-icon {
+            width: 58px;
+            height: 58px;
+            margin: 0 auto 18px;
+            border-radius: 50%;
+            background: #fff3e0;
+            color: #f59e0b;
+            font-size: 36px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .logout-modal-content h2 {
+            color: #1e3a5f;
+            font-size: 21px;
+            margin-bottom: 10px;
+        }
+
+        .logout-modal-content p {
+            color: #64748b;
+            font-size: 14px;
+            line-height: 1.5;
+            margin-bottom: 25px;
+        }
+
+        .logout-modal-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        .logout-modal-buttons button {
+            flex: 1;
+            padding: 11px 15px;
+            border: none;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .cancel-btn {
+            background: #e2e8f0;
+            color: #334155;
+        }
+
+        .cancel-btn:hover {
+            background: #cbd5e1;
+        }
+
+        .confirm-logout-btn {
+            background: #dc3545;
+            color: white;
+        }
+
+        .confirm-logout-btn:hover {
+            background: #bb2d3b;
+        }
+
+        @keyframes modalAppear {
+            from {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
         .pagination {
             display: flex;
             gap: 5px;
@@ -336,6 +438,10 @@
 
             .page-content {
                 padding: 18px;
+            }
+
+            .logout-modal-buttons {
+                flex-direction: column-reverse;
             }
         }
     </style>
@@ -429,9 +535,16 @@
 
         </nav>
 
-        <form action="{{ route('logout') }}" method="POST" class="logout-form">
+        <!-- Logout Button -->
+        <form id="logout-form"
+              action="{{ route('logout') }}"
+              method="POST"
+              class="logout-form">
             @csrf
-            <button type="submit" class="logout-btn">
+
+            <button type="button"
+                    class="logout-btn"
+                    onclick="openLogoutModal()">
                 Logout
             </button>
         </form>
@@ -475,6 +588,70 @@
         </section>
 
     </main>
+
+    <!-- LOGOUT CONFIRMATION MODAL -->
+    <div id="logoutModal"
+         class="logout-modal"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="logoutModalTitle">
+
+        <div class="logout-modal-content">
+
+            <div class="logout-icon">!</div>
+
+            <h2 id="logoutModalTitle">Confirm Logout</h2>
+
+            <p>
+                Are you sure you want to log out of your StockWise account?
+            </p>
+
+            <div class="logout-modal-buttons">
+
+                <button type="button"
+                        class="cancel-btn"
+                        onclick="closeLogoutModal()">
+                    Cancel
+                </button>
+
+                <button type="button"
+                        class="confirm-logout-btn"
+                        onclick="confirmLogout()">
+                    Yes, Log Out
+                </button>
+
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        function openLogoutModal() {
+            document.getElementById('logoutModal').classList.add('show');
+        }
+
+        function closeLogoutModal() {
+            document.getElementById('logoutModal').classList.remove('show');
+        }
+
+        function confirmLogout() {
+            document.getElementById('logout-form').submit();
+        }
+
+        // Close modal when clicking outside the popup
+        document.getElementById('logoutModal').addEventListener('click', function(event) {
+            if (event.target === this) {
+                closeLogoutModal();
+            }
+        });
+
+        // Close modal when pressing Escape
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                closeLogoutModal();
+            }
+        });
+    </script>
 
     @stack('scripts')
 
