@@ -12,6 +12,9 @@
         padding: 25px;
         border-radius: 12px;
         box-shadow: 0 3px 12px rgba(0,0,0,0.05);
+        width: 100%;
+        max-width: 100%;
+        box-sizing: border-box;
     }
 
     .products-header {
@@ -42,7 +45,7 @@
         color: #fff;
     }
 
-    /* SEARCH DESIGN */
+    /* SEARCH */
     .search-container {
         margin-bottom: 22px;
     }
@@ -102,14 +105,41 @@
         margin-top: 10px;
     }
 
+    /* ENTIRE TABLE HORIZONTAL SCROLLBAR */
     .table-wrapper {
+        width: 100%;
+        max-width: 100%;
         overflow-x: auto;
+        overflow-y: hidden;
+        border-radius: 8px;
+        scrollbar-width: thin;
+        scrollbar-color: #94a3b8 #e2e8f0;
     }
 
+    .table-wrapper::-webkit-scrollbar {
+        height: 9px;
+    }
+
+    .table-wrapper::-webkit-scrollbar-track {
+        background: #e2e8f0;
+        border-radius: 10px;
+    }
+
+    .table-wrapper::-webkit-scrollbar-thumb {
+        background: #94a3b8;
+        border-radius: 10px;
+    }
+
+    .table-wrapper::-webkit-scrollbar-thumb:hover {
+        background: #64748b;
+    }
+
+    /* PRODUCT TABLE */
     .products-table {
         width: 100%;
+        min-width: 1200px;
         border-collapse: collapse;
-        min-width: 750px;
+        table-layout: fixed;
     }
 
     .products-table th {
@@ -117,27 +147,83 @@
         color: white;
         padding: 13px;
         text-align: left;
+        white-space: nowrap;
     }
 
     .products-table td {
         padding: 13px;
         border-bottom: 1px solid #eee;
         color: #444;
+        vertical-align: middle;
     }
 
     .products-table tr:hover {
         background: #f8fafc;
     }
 
+    /* COLUMN WIDTHS */
+    .products-table th:nth-child(1),
+    .products-table td:nth-child(1) {
+        width: 120px;
+    }
+
+    .products-table th:nth-child(2),
+    .products-table td:nth-child(2) {
+        width: 200px;
+    }
+
+    .products-table th:nth-child(3),
+    .products-table td:nth-child(3) {
+        width: 150px;
+    }
+
+    .products-table th:nth-child(4),
+    .products-table td:nth-child(4) {
+        width: 180px;
+    }
+
+    .products-table th:nth-child(5),
+    .products-table td:nth-child(5) {
+        width: 140px;
+    }
+
+    .products-table th:nth-child(6),
+    .products-table td:nth-child(6) {
+        width: 140px;
+    }
+
+    .products-table th:nth-child(7),
+    .products-table td:nth-child(7) {
+        width: 100px;
+    }
+
+    .products-table th:nth-child(8),
+    .products-table td:nth-child(8) {
+        width: 190px;
+    }
+
+    /* ACTION BUTTONS */
+    .actions-cell {
+        white-space: nowrap;
+    }
+
+    .action-buttons {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        flex-wrap: nowrap;
+    }
+
     .action-btn {
         display: inline-block;
-        padding: 7px 11px;
+        padding: 7px 10px;
         border-radius: 5px;
         text-decoration: none;
         color: white;
         font-size: 12px;
         border: none;
         cursor: pointer;
+        flex-shrink: 0;
     }
 
     .view-btn {
@@ -152,6 +238,19 @@
         background: #dc2626;
     }
 
+    .view-btn:hover {
+        background: #1d4ed8;
+    }
+
+    .edit-btn:hover {
+        background: #d97706;
+    }
+
+    .delete-btn:hover {
+        background: #b91c1c;
+    }
+
+    /* STOCK STATUS */
     .stock-low {
         color: #dc2626;
         font-weight: bold;
@@ -168,6 +267,7 @@
         color: #777;
     }
 
+    /* ALERTS */
     .alert-success {
         background: #dcfce7;
         color: #166534;
@@ -184,6 +284,7 @@
         margin-bottom: 15px;
     }
 
+    /* MOBILE */
     @media(max-width: 600px) {
         .products-container {
             padding: 15px;
@@ -204,6 +305,7 @@
 
 <div class="products-container">
 
+    {{-- HEADER --}}
     <div class="products-header">
         <div>
             <h2>Product List</h2>
@@ -297,9 +399,14 @@
                 @forelse($products as $product)
 
                     <tr>
-                        <td>{{ $product->product_code }}</td>
 
-                        <td>{{ $product->product_name }}</td>
+                        <td>
+                            {{ $product->product_code }}
+                        </td>
+
+                        <td>
+                            {{ $product->product_name }}
+                        </td>
 
                         <td>
                             {{ $product->category->category_name ?? 'N/A' }}
@@ -329,38 +436,43 @@
                             @endif
                         </td>
 
-                        <td>
+                        <td class="actions-cell">
 
-                            <a href="{{ route('products.show', $product->id) }}"
-                               class="action-btn view-btn">
-                                View
-                            </a>
+                            <div class="action-buttons">
 
-                            {{-- ADMIN ONLY --}}
-                            @if(auth()->user()->role === 'admin')
-
-                                <a href="{{ route('products.edit', $product->id) }}"
-                                   class="action-btn edit-btn">
-                                    Edit
+                                <a href="{{ route('products.show', $product->id) }}"
+                                   class="action-btn view-btn">
+                                    View
                                 </a>
 
-                                <form action="{{ route('products.destroy', $product->id) }}"
-                                      method="POST"
-                                      style="display:inline;"
-                                      onsubmit="return confirm('Are you sure you want to delete this product?');">
+                                {{-- ADMIN ONLY --}}
+                                @if(auth()->user()->role === 'admin')
 
-                                    @csrf
-                                    @method('DELETE')
+                                    <a href="{{ route('products.edit', $product->id) }}"
+                                       class="action-btn edit-btn">
+                                        Edit
+                                    </a>
 
-                                    <button type="submit" class="action-btn delete-btn">
-                                        Delete
-                                    </button>
+                                    <form action="{{ route('products.destroy', $product->id) }}"
+                                          method="POST"
+                                          style="display:inline;"
+                                          onsubmit="return confirm('Are you sure you want to delete this product?');">
 
-                                </form>
+                                        @csrf
+                                        @method('DELETE')
 
-                            @endif
+                                        <button type="submit" class="action-btn delete-btn">
+                                            Delete
+                                        </button>
+
+                                    </form>
+
+                                @endif
+
+                            </div>
 
                         </td>
+
                     </tr>
 
                 @empty
