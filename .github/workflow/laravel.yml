@@ -1,4 +1,4 @@
-name: StockWise Docker Build
+name: StockWise Laravel CI
 
 on:
   push:
@@ -12,16 +12,46 @@ on:
   workflow_dispatch:
 
 jobs:
-  build:
+  laravel-tests:
+    name: Laravel PHP Checks
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v5
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: mbstring, bcmath, pdo_sqlite, sqlite3
+          coverage: none
+
+      - name: Validate Composer
+        run: composer validate --no-check-publish
+
+      - name: Install Composer Dependencies
+        run: composer install --prefer-dist --no-progress
+
+      - name: Check PHP Syntax
+        run: |
+          find app routes database tests -type f -name "*.php" -print0 | xargs -0 -n1 php -l
+
+      - name: Prepare Laravel Environment
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+
+      - name: Run Laravel Tests
+        run: php artisan test
+
+  docker-build:
     name: Build Docker Image
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout Code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Build Docker Image
         run: docker build -t stockwise .
-
-      - name: Success Message
-        run: echo "StockWise Docker Build Successful!"
