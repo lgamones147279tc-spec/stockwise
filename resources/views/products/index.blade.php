@@ -45,7 +45,7 @@
         color: #fff;
     }
 
-    /* SEARCH */
+    /* SEARCH AND FILTER */
     .search-container {
         margin-bottom: 22px;
     }
@@ -56,17 +56,29 @@
         flex-wrap: wrap;
     }
 
-    .search-input {
-        flex: 1;
-        min-width: 220px;
+    .search-input,
+    .filter-select {
         padding: 12px 15px;
         border: 1px solid #cbd5e1;
         border-radius: 7px;
         font-size: 14px;
         outline: none;
+        background: white;
+        color: #1e293b;
     }
 
-    .search-input:focus {
+    .search-input {
+        flex: 1;
+        min-width: 220px;
+    }
+
+    .filter-select {
+        min-width: 190px;
+        cursor: pointer;
+    }
+
+    .search-input:focus,
+    .filter-select:focus {
         border-color: #3b82f6;
         box-shadow: 0 0 0 2px rgba(37,99,235,.1);
     }
@@ -105,7 +117,27 @@
         margin-top: 10px;
     }
 
-    /* ENTIRE TABLE HORIZONTAL SCROLLBAR */
+    /* PRODUCT TYPE BADGES */
+    .type-badge {
+        display: inline-block;
+        padding: 6px 10px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: bold;
+        white-space: nowrap;
+    }
+
+    .type-genuine {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .type-replacement {
+        background: #dbeafe;
+        color: #1e40af;
+    }
+
+    /* TABLE */
     .table-wrapper {
         width: 100%;
         max-width: 100%;
@@ -134,10 +166,9 @@
         background: #64748b;
     }
 
-    /* PRODUCT TABLE */
     .products-table {
         width: 100%;
-        min-width: 1200px;
+        min-width: 1350px;
         border-collapse: collapse;
         table-layout: fixed;
     }
@@ -169,22 +200,22 @@
 
     .products-table th:nth-child(2),
     .products-table td:nth-child(2) {
-        width: 200px;
+        width: 190px;
     }
 
     .products-table th:nth-child(3),
     .products-table td:nth-child(3) {
-        width: 150px;
+        width: 145px;
     }
 
     .products-table th:nth-child(4),
     .products-table td:nth-child(4) {
-        width: 180px;
+        width: 150px;
     }
 
     .products-table th:nth-child(5),
     .products-table td:nth-child(5) {
-        width: 140px;
+        width: 170px;
     }
 
     .products-table th:nth-child(6),
@@ -194,11 +225,16 @@
 
     .products-table th:nth-child(7),
     .products-table td:nth-child(7) {
-        width: 100px;
+        width: 140px;
     }
 
     .products-table th:nth-child(8),
     .products-table td:nth-child(8) {
+        width: 100px;
+    }
+
+    .products-table th:nth-child(9),
+    .products-table td:nth-child(9) {
         width: 190px;
     }
 
@@ -295,6 +331,7 @@
         }
 
         .search-input,
+        .filter-select,
         .search-btn,
         .clear-btn {
             width: 100%;
@@ -334,7 +371,7 @@
         </div>
     @endif
 
-    {{-- PRODUCT SEARCH --}}
+    {{-- PRODUCT SEARCH AND FILTER --}}
     <div class="search-container">
 
         <form action="{{ route('products.index') }}"
@@ -346,33 +383,50 @@
                 name="search"
                 class="search-input"
                 placeholder="Search by Product Code or Product Name..."
-                value="{{ $search }}"
+                value="{{ $search ?? '' }}"
             >
 
+            <select name="product_type" class="filter-select">
+                <option value="">All Product Types</option>
+
+                <option value="Genuine"
+                    {{ ($productType ?? '') == 'Genuine' ? 'selected' : '' }}>
+                    Genuine / Original
+                </option>
+
+                <option value="Replacement"
+                    {{ ($productType ?? '') == 'Replacement' ? 'selected' : '' }}>
+                    Replacement / Aftermarket
+                </option>
+            </select>
+
             <button type="submit" class="search-btn">
-                Search
+                Search / Filter
             </button>
 
-            @if($search)
-                <a href="{{ route('products.index') }}"
-                   class="clear-btn">
+            @if(!empty($search) || !empty($productType))
+                <a href="{{ route('products.index') }}" class="clear-btn">
                     Clear
                 </a>
             @endif
 
         </form>
 
-        @if($search)
-            <p class="search-info">
-                Search results for:
-                <strong>{{ $search }}</strong>
-                — {{ $products->total() }} product(s) found.
-            </p>
-        @else
-            <p class="search-info">
+        <p class="search-info">
+            @if(!empty($search) || !empty($productType))
+                Found {{ $products->total() }} matching product(s).
+
+                @if(!empty($search))
+                    Search: <strong>{{ $search }}</strong>
+                @endif
+
+                @if(!empty($productType))
+                    | Type: <strong>{{ $productType }}</strong>
+                @endif
+            @else
                 Showing {{ $products->total() }} registered product(s).
-            </p>
-        @endif
+            @endif
+        </p>
 
     </div>
 
@@ -385,6 +439,7 @@
                 <tr>
                     <th>Product Code</th>
                     <th>Product Name</th>
+                    <th>Product Type</th>
                     <th>Category</th>
                     <th>Supplier</th>
                     <th>Purchase Price</th>
@@ -406,6 +461,19 @@
 
                         <td>
                             {{ $product->product_name }}
+                        </td>
+
+                        {{-- PRODUCT TYPE --}}
+                        <td>
+                            @if($product->product_type === 'Genuine')
+                                <span class="type-badge type-genuine">
+                                    Genuine
+                                </span>
+                            @else
+                                <span class="type-badge type-replacement">
+                                    Replacement
+                                </span>
+                            @endif
                         </td>
 
                         <td>
@@ -478,9 +546,9 @@
                 @empty
 
                     <tr>
-                        <td colspan="8" class="empty-message">
-                            @if($search)
-                                No products found matching "{{ $search }}".
+                        <td colspan="9" class="empty-message">
+                            @if(!empty($search) || !empty($productType))
+                                No products found matching your search or filter.
                             @else
                                 No products found.
                             @endif

@@ -6,6 +6,22 @@
 
 @section('content')
 
+@php
+    $genuine = $productTypeSales->firstWhere('product_type', 'Genuine');
+    $replacement = $productTypeSales->firstWhere('product_type', 'Replacement');
+
+    $genuineQuantity = $genuine->total_quantity ?? 0;
+    $genuineRevenue = $genuine->total_sales ?? 0;
+
+    $replacementQuantity = $replacement->total_quantity ?? 0;
+    $replacementRevenue = $replacement->total_sales ?? 0;
+
+    $maxRevenue = max($genuineRevenue, $replacementRevenue, 1);
+
+    $genuineWidth = ($genuineRevenue / $maxRevenue) * 100;
+    $replacementWidth = ($replacementRevenue / $maxRevenue) * 100;
+@endphp
+
 <style>
     .sales-summary {
         display: grid;
@@ -31,6 +47,89 @@
     .summary-card h2 {
         color: #1e3a5f;
         font-size: 25px;
+    }
+
+    .type-comparison {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 20px;
+        margin-bottom: 25px;
+    }
+
+    .type-card {
+        background: white;
+        padding: 25px;
+        border-radius: 10px;
+        box-shadow: 0 2px 8px rgba(0,0,0,.04);
+    }
+
+    .type-card h3 {
+        color: #1e3a5f;
+        font-size: 17px;
+        margin-bottom: 15px;
+    }
+
+    .type-card .revenue {
+        font-size: 24px;
+        font-weight: bold;
+        color: #1e3a5f;
+        margin-bottom: 8px;
+    }
+
+    .type-card p {
+        color: #64748b;
+        font-size: 13px;
+        margin-bottom: 0;
+    }
+
+    .genuine-card {
+        border-top: 4px solid #16a34a;
+    }
+
+    .replacement-card {
+        border-top: 4px solid #2563eb;
+    }
+
+    .comparison-card {
+        background: white;
+        padding: 25px;
+        border-radius: 10px;
+        margin-bottom: 25px;
+        box-shadow: 0 2px 8px rgba(0,0,0,.04);
+    }
+
+    .comparison-row {
+        margin-top: 20px;
+    }
+
+    .comparison-label {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 8px;
+        font-size: 13px;
+        color: #475569;
+    }
+
+    .bar-background {
+        width: 100%;
+        height: 12px;
+        background: #e2e8f0;
+        border-radius: 20px;
+        overflow: hidden;
+    }
+
+    .bar-fill {
+        height: 100%;
+        border-radius: 20px;
+    }
+
+    .genuine-bar {
+        background: #16a34a;
+    }
+
+    .replacement-bar {
+        background: #2563eb;
     }
 
     .filter-card,
@@ -118,6 +217,8 @@
         }
 
         .summary-card,
+        .type-card,
+        .comparison-card,
         .table-card {
             box-shadow: none;
             border: 1px solid #ddd;
@@ -179,6 +280,60 @@
     <div class="summary-card">
         <h3>Total Transactions</h3>
         <h2>{{ number_format($totalTransactions) }}</h2>
+    </div>
+
+</div>
+
+{{-- SALES BY PRODUCT TYPE --}}
+<div class="type-comparison">
+
+    <div class="type-card genuine-card">
+        <h3>Genuine Parts</h3>
+        <div class="revenue">
+            ₱{{ number_format($genuineRevenue, 2) }}
+        </div>
+        <p>{{ number_format($genuineQuantity) }} items sold</p>
+    </div>
+
+    <div class="type-card replacement-card">
+        <h3>Replacement Parts</h3>
+        <div class="revenue">
+            ₱{{ number_format($replacementRevenue, 2) }}
+        </div>
+        <p>{{ number_format($replacementQuantity) }} items sold</p>
+    </div>
+
+</div>
+
+{{-- REVENUE COMPARISON --}}
+<div class="comparison-card">
+
+    <h3 style="color:#1e3a5f;">Genuine vs Replacement Sales Comparison</h3>
+
+    <div class="comparison-row">
+        <div class="comparison-label">
+            <strong>Genuine Parts</strong>
+            <span>₱{{ number_format($genuineRevenue, 2) }}</span>
+        </div>
+
+        <div class="bar-background">
+            <div class="bar-fill genuine-bar"
+                 style="width: {{ $genuineWidth }}%;">
+            </div>
+        </div>
+    </div>
+
+    <div class="comparison-row">
+        <div class="comparison-label">
+            <strong>Replacement Parts</strong>
+            <span>₱{{ number_format($replacementRevenue, 2) }}</span>
+        </div>
+
+        <div class="bar-background">
+            <div class="bar-fill replacement-bar"
+                 style="width: {{ $replacementWidth }}%;">
+            </div>
+        </div>
     </div>
 
 </div>

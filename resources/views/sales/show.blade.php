@@ -56,6 +56,7 @@
 
     .invoice-table {
         width: 100%;
+        min-width: 650px;
         border-collapse: collapse;
         margin-bottom: 25px;
     }
@@ -69,6 +70,30 @@
 
     .invoice-table th {
         background: #f5f7fb;
+    }
+
+    .type-badge {
+        display: inline-block;
+        padding: 5px 9px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: bold;
+        white-space: nowrap;
+    }
+
+    .type-genuine {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .type-replacement {
+        background: #dbeafe;
+        color: #1e40af;
+    }
+
+    .type-unknown {
+        background: #f1f5f9;
+        color: #475569;
     }
 
     .payment-summary {
@@ -201,6 +226,7 @@
             <thead>
                 <tr>
                     <th>Product</th>
+                    <th>Product Type</th>
                     <th>Quantity</th>
                     <th>Unit Price</th>
                     <th>Subtotal</th>
@@ -212,6 +238,22 @@
                     <tr>
                         <td>
                             {{ $item->product?->product_name ?? 'Product unavailable' }}
+                        </td>
+
+                        <td>
+                            @if($item->product?->product_type === 'Genuine')
+                                <span class="type-badge type-genuine">
+                                    Genuine / Original
+                                </span>
+                            @elseif($item->product?->product_type === 'Replacement')
+                                <span class="type-badge type-replacement">
+                                    Replacement / Aftermarket
+                                </span>
+                            @else
+                                <span class="type-badge type-unknown">
+                                    Unknown
+                                </span>
+                            @endif
                         </td>
 
                         <td>{{ $item->quantity }}</td>
@@ -226,7 +268,7 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="4" style="text-align:center;">
+                        <td colspan="5" style="text-align:center;">
                             No sale items found.
                         </td>
                     </tr>

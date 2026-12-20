@@ -13,6 +13,7 @@ class ProductController extends Controller
     public function index(Request $request)
     {
         $search = $request->input('search');
+        $productType = $request->input('product_type');
 
         $products = Product::with(['category', 'supplier'])
             ->when($search, function ($query, $search) {
@@ -21,11 +22,18 @@ class ProductController extends Controller
                       ->orWhere('product_name', 'LIKE', "%{$search}%");
                 });
             })
+            ->when($productType, function ($query, $productType) {
+                $query->where('product_type', $productType);
+            })
             ->latest()
             ->paginate(10)
             ->withQueryString();
 
-        return view('products.index', compact('products', 'search'));
+        return view('products.index', compact(
+            'products',
+            'search',
+            'productType'
+        ));
     }
 
     // Show create product form
@@ -34,7 +42,10 @@ class ProductController extends Controller
         $categories = Category::all();
         $suppliers = Supplier::all();
 
-        return view('products.create', compact('categories', 'suppliers'));
+        return view('products.create', compact(
+            'categories',
+            'suppliers'
+        ));
     }
 
     // Save new product
@@ -43,6 +54,7 @@ class ProductController extends Controller
         $validated = $request->validate([
             'product_code' => 'required|string|max:255|unique:products,product_code',
             'product_name' => 'required|string|max:255',
+            'product_type' => 'required|in:Genuine,Replacement',
             'category_id' => 'required|exists:categories,id',
             'supplier_id' => 'required|exists:suppliers,id',
             'purchase_price' => 'required|numeric|min:0',
@@ -86,6 +98,7 @@ class ProductController extends Controller
         $validated = $request->validate([
             'product_code' => 'required|string|max:255|unique:products,product_code,' . $product->id,
             'product_name' => 'required|string|max:255',
+            'product_type' => 'required|in:Genuine,Replacement',
             'category_id' => 'required|exists:categories,id',
             'supplier_id' => 'required|exists:suppliers,id',
             'purchase_price' => 'required|numeric|min:0',

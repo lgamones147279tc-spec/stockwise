@@ -34,8 +34,14 @@
         border-radius: 7px;
     }
 
+    .sale-table-wrapper {
+        width: 100%;
+        overflow-x: auto;
+    }
+
     .sale-table {
         width: 100%;
+        min-width: 750px;
         border-collapse: collapse;
         margin: 20px 0;
     }
@@ -107,6 +113,32 @@
         margin-bottom: 15px;
     }
 
+    /* PRODUCT TYPE BADGES */
+    .type-badge {
+        display: inline-block;
+        padding: 5px 9px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: bold;
+        margin-top: 5px;
+    }
+
+    .type-genuine {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .type-replacement {
+        background: #dbeafe;
+        color: #1e40af;
+    }
+
+    .product-option-info {
+        font-size: 12px;
+        color: #64748b;
+        margin-top: 5px;
+    }
+
     @media(max-width: 650px) {
         .sale-container {
             padding: 15px;
@@ -141,55 +173,63 @@
 
         <h2>Products</h2>
 
-        <table class="sale-table">
-            <thead>
-                <tr>
-                    <th>Product</th>
-                    <th>Quantity</th>
-                    <th>Unit Price</th>
-                    <th>Subtotal</th>
-                    <th>Action</th>
-                </tr>
-            </thead>
+        <div class="sale-table-wrapper">
+            <table class="sale-table">
+                <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th>Quantity</th>
+                        <th>Unit Price</th>
+                        <th>Subtotal</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
 
-            <tbody id="productRows">
-                <tr class="product-row">
-                    <td>
-                        <select name="products[0][product_id]"
-                            class="product-select" required>
-                            <option value="">Select Product</option>
-                            @foreach($products as $product)
-                                <option value="{{ $product->id }}"
-                                    data-price="{{ $product->selling_price }}"
-                                    data-stock="{{ $product->stock_quantity }}">
-                                    {{ $product->product_name }}
-                                    (Stock: {{ $product->stock_quantity }})
-                                </option>
-                            @endforeach
-                        </select>
-                    </td>
+                <tbody id="productRows">
+                    <tr class="product-row">
+                        <td>
+                            <select name="products[0][product_id]"
+                                class="product-select" required>
+                                <option value="">Select Product</option>
 
-                    <td>
-                        <input type="number"
-                            name="products[0][quantity]"
-                            class="quantity"
-                            min="1"
-                            value="1"
-                            required>
-                    </td>
+                                @foreach($products as $product)
+                                    <option value="{{ $product->id }}"
+                                        data-price="{{ $product->selling_price }}"
+                                        data-stock="{{ $product->stock_quantity }}"
+                                        data-type="{{ $product->product_type }}">
+                                        {{ $product->product_name }}
+                                        ({{ $product->product_type }} - Stock: {{ $product->stock_quantity }})
+                                    </option>
+                                @endforeach
+                            </select>
 
-                    <td class="unit-price">₱0.00</td>
-                    <td class="subtotal">₱0.00</td>
+                            <div class="product-option-info type-display">
+                                Select a product to view its type.
+                            </div>
+                        </td>
 
-                    <td>
-                        <button type="button"
-                            class="btn btn-remove remove-row">
-                            Remove
-                        </button>
-                    </td>
-                </tr>
-            </tbody>
-        </table>
+                        <td>
+                            <input type="number"
+                                name="products[0][quantity]"
+                                class="quantity"
+                                min="1"
+                                value="1"
+                                required>
+                        </td>
+
+                        <td class="unit-price">₱0.00</td>
+                        <td class="subtotal">₱0.00</td>
+
+                        <td>
+                            <button type="button"
+                                class="btn btn-remove remove-row">
+                                Remove
+                            </button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
 
         <button type="button" id="addProduct"
             class="btn btn-add">
@@ -254,6 +294,23 @@
         return '₱' + value.toFixed(2);
     }
 
+    function updateProductType(row) {
+        const select = row.querySelector('.product-select');
+        const option = select.options[select.selectedIndex];
+        const type = option?.dataset.type || '';
+        const display = row.querySelector('.type-display');
+
+        if (type === 'Genuine') {
+            display.innerHTML =
+                '<span class="type-badge type-genuine">Genuine / Original</span>';
+        } else if (type === 'Replacement') {
+            display.innerHTML =
+                '<span class="type-badge type-replacement">Replacement / Aftermarket</span>';
+        } else {
+            display.textContent = 'Select a product to view its type.';
+        }
+    }
+
     function calculateTotal() {
         let total = 0;
 
@@ -273,8 +330,10 @@
 
             quantity.max = stock;
 
-            if (qty > stock && stock > 0) {
-                quantity.setCustomValidity('Quantity exceeds available stock.');
+            if (qty > stock) {
+                quantity.setCustomValidity(
+                    'Quantity exceeds available stock.'
+                );
             } else {
                 quantity.setCustomValidity('');
             }
@@ -302,6 +361,8 @@
         newRow.querySelector('.product-select').selectedIndex = 0;
         newRow.querySelector('.quantity').value = 1;
 
+        updateProductType(newRow);
+
         rows.appendChild(newRow);
 
         rowCount++;
@@ -317,7 +378,14 @@
         }
     });
 
-    rows.addEventListener('change', calculateTotal);
+    rows.addEventListener('change', event => {
+        if (event.target.classList.contains('product-select')) {
+            updateProductType(event.target.closest('.product-row'));
+        }
+
+        calculateTotal();
+    });
+
     rows.addEventListener('input', calculateTotal);
     amountReceived.addEventListener('input', calculateTotal);
 

@@ -46,6 +46,44 @@ class ReportController extends Controller
             ->limit(5)
             ->get();
 
+        // SALES BY PRODUCT TYPE
+        $typeSales = DB::table('sale_items')
+            ->join(
+                'sales',
+                'sale_items.sale_id',
+                '=',
+                'sales.id'
+            )
+            ->join(
+                'products',
+                'sale_items.product_id',
+                '=',
+                'products.id'
+            )
+            ->select(
+                'products.product_type',
+                DB::raw('SUM(sale_items.quantity) as total_quantity'),
+                DB::raw('SUM(sale_items.subtotal) as total_sales')
+            )
+            ->groupBy('products.product_type')
+            ->get()
+            ->keyBy('product_type');
+
+        // INCLUDE BOTH TYPES EVEN IF THERE ARE NO SALES
+        $productTypeSales = collect([
+            'Genuine',
+            'Replacement'
+        ])->map(function ($type) use ($typeSales) {
+
+            $record = $typeSales->get($type);
+
+            return (object) [
+                'product_type' => $type,
+                'total_quantity' => $record->total_quantity ?? 0,
+                'total_sales' => $record->total_sales ?? 0,
+            ];
+        });
+
         return view('reports.index', compact(
             'totalSales',
             'totalTransactions',
@@ -53,7 +91,8 @@ class ReportController extends Controller
             'lowStockProducts',
             'inventoryValue',
             'recentSales',
-            'lowStockItems'
+            'lowStockItems',
+            'productTypeSales'
         ));
     }
 
@@ -73,7 +112,7 @@ class ReportController extends Controller
             ],
         ]);
 
-        // BASE QUERY
+        // BASE SALES QUERY
         $query = DB::table('sales');
 
         // DATE FROM
@@ -108,10 +147,70 @@ class ReportController extends Controller
             ->paginate(10)
             ->withQueryString();
 
+        // GENUINE AND REPLACEMENT SALES QUERY
+        $typeSalesQuery = DB::table('sale_items')
+            ->join(
+                'sales',
+                'sale_items.sale_id',
+                '=',
+                'sales.id'
+            )
+            ->join(
+                'products',
+                'sale_items.product_id',
+                '=',
+                'products.id'
+            );
+
+        // APPLY DATE FROM FILTER
+        if ($request->filled('date_from')) {
+            $typeSalesQuery->whereDate(
+                'sales.created_at',
+                '>=',
+                $request->date_from
+            );
+        }
+
+        // APPLY DATE TO FILTER
+        if ($request->filled('date_to')) {
+            $typeSalesQuery->whereDate(
+                'sales.created_at',
+                '<=',
+                $request->date_to
+            );
+        }
+
+        // GROUP SALES BY PRODUCT TYPE
+        $typeSales = $typeSalesQuery
+            ->select(
+                'products.product_type',
+                DB::raw('SUM(sale_items.quantity) as total_quantity'),
+                DB::raw('SUM(sale_items.subtotal) as total_sales')
+            )
+            ->groupBy('products.product_type')
+            ->get()
+            ->keyBy('product_type');
+
+        // INCLUDE BOTH TYPES EVEN IF THERE ARE NO SALES
+        $productTypeSales = collect([
+            'Genuine',
+            'Replacement'
+        ])->map(function ($type) use ($typeSales) {
+
+            $record = $typeSales->get($type);
+
+            return (object) [
+                'product_type' => $type,
+                'total_quantity' => $record->total_quantity ?? 0,
+                'total_sales' => $record->total_sales ?? 0,
+            ];
+        });
+
         return view('reports.sales', compact(
             'totalSales',
             'totalTransactions',
-            'sales'
+            'sales',
+            'productTypeSales'
         ));
     }
 

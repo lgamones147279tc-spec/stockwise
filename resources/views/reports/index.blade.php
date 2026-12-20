@@ -6,6 +6,22 @@
 
 @section('content')
 
+@php
+    $genuine = $productTypeSales->firstWhere('product_type', 'Genuine');
+    $replacement = $productTypeSales->firstWhere('product_type', 'Replacement');
+
+    $genuineQuantity = $genuine->total_quantity ?? 0;
+    $genuineRevenue = $genuine->total_sales ?? 0;
+
+    $replacementQuantity = $replacement->total_quantity ?? 0;
+    $replacementRevenue = $replacement->total_sales ?? 0;
+
+    $maxRevenue = max($genuineRevenue, $replacementRevenue, 1);
+
+    $genuineWidth = ($genuineRevenue / $maxRevenue) * 100;
+    $replacementWidth = ($replacementRevenue / $maxRevenue) * 100;
+@endphp
+
 <style>
     .reports-page {
         width: 100%;
@@ -49,25 +65,91 @@
         overflow-wrap: anywhere;
     }
 
-    .report-card.sales {
-        border-left-color: #f59e0b;
+    .report-card.sales { border-left-color: #f59e0b; }
+    .report-card.transactions { border-left-color: #3b82f6; }
+    .report-card.products { border-left-color: #10b981; }
+    .report-card.low-stock { border-left-color: #dc2626; }
+    .report-card.inventory { border-left-color: #8b5cf6; }
+
+    /* PRODUCT TYPE COMPARISON */
+    .type-section {
+        background: #fff;
+        padding: 22px;
+        border-radius: 8px;
+        box-shadow: 0 2px 8px rgba(0,0,0,.05);
+        margin-bottom: 25px;
     }
 
-    .report-card.transactions {
-        border-left-color: #3b82f6;
+    .type-section h3 {
+        color: #1e3a5f;
+        font-size: 17px;
+        margin-bottom: 20px;
     }
 
-    .report-card.products {
-        border-left-color: #10b981;
+    .type-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 18px;
     }
 
-    .report-card.low-stock {
-        border-left-color: #dc2626;
+    .type-card {
+        padding: 20px;
+        border-radius: 8px;
+        background: #f8fafc;
+        border-top: 4px solid #16a34a;
     }
 
-    .report-card.inventory {
-        border-left-color: #8b5cf6;
+    .type-card.replacement {
+        border-top-color: #2563eb;
     }
+
+    .type-card h4 {
+        color: #1e3a5f;
+        font-size: 15px;
+        margin-bottom: 12px;
+    }
+
+    .type-revenue {
+        color: #1e3a5f;
+        font-size: 23px;
+        font-weight: 700;
+        margin-bottom: 6px;
+    }
+
+    .type-card p {
+        color: #64748b;
+        font-size: 13px;
+        margin: 0;
+    }
+
+    .comparison-row {
+        margin-top: 20px;
+    }
+
+    .comparison-label {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 8px;
+        color: #475569;
+        font-size: 13px;
+    }
+
+    .bar-background {
+        width: 100%;
+        height: 12px;
+        background: #e2e8f0;
+        border-radius: 20px;
+        overflow: hidden;
+    }
+
+    .bar-fill {
+        height: 100%;
+        border-radius: 20px;
+    }
+
+    .genuine-bar { background: #16a34a; }
+    .replacement-bar { background: #2563eb; }
 
     /* REPORT NAVIGATION */
     .report-toolbar {
@@ -108,27 +190,21 @@
         color: white;
     }
 
-    .report-btn.primary:hover {
-        background: #294d76;
-    }
+    .report-btn.primary:hover { background: #294d76; }
 
     .report-btn.secondary {
         background: #e2e8f0;
         color: #334155;
     }
 
-    .report-btn.secondary:hover {
-        background: #cbd5e1;
-    }
+    .report-btn.secondary:hover { background: #cbd5e1; }
 
     .report-btn.print {
         background: #f59e0b;
         color: #1e293b;
     }
 
-    .report-btn.print:hover {
-        background: #d97706;
-    }
+    .report-btn.print:hover { background: #d97706; }
 
     /* REPORT SECTIONS */
     .report-section {
@@ -193,13 +269,8 @@
         white-space: nowrap;
     }
 
-    .report-table tbody tr:hover {
-        background: #f8fafc;
-    }
-
-    .report-table tbody tr:last-child td {
-        border-bottom: none;
-    }
+    .report-table tbody tr:hover { background: #f8fafc; }
+    .report-table tbody tr:last-child td { border-bottom: none; }
 
     /* LONG TEXT SCROLL */
     .scroll-cell {
@@ -209,9 +280,7 @@
         padding-bottom: 5px;
     }
 
-    .scroll-cell::-webkit-scrollbar {
-        height: 4px;
-    }
+    .scroll-cell::-webkit-scrollbar { height: 4px; }
 
     .scroll-cell::-webkit-scrollbar-thumb {
         background: #cbd5e1;
@@ -228,20 +297,9 @@
         white-space: nowrap;
     }
 
-    .status-low {
-        background: #fee2e2;
-        color: #b91c1c;
-    }
-
-    .status-out {
-        background: #ffedd5;
-        color: #c2410c;
-    }
-
-    .status-normal {
-        background: #dcfce7;
-        color: #15803d;
-    }
+    .status-low { background: #fee2e2; color: #b91c1c; }
+    .status-out { background: #ffedd5; color: #c2410c; }
+    .status-normal { background: #dcfce7; color: #15803d; }
 
     .amount {
         color: #1e3a5f;
@@ -264,36 +322,22 @@
             gap: 12px;
         }
 
-        .report-card {
-            padding: 16px;
-        }
+        .report-card { padding: 16px; }
+        .report-card h2 { font-size: 19px; }
 
-        .report-card h2 {
-            font-size: 19px;
-        }
-
-        .report-toolbar {
-            align-items: flex-start;
-        }
-
-        .report-links {
-            width: 100%;
-        }
+        .report-toolbar { align-items: flex-start; }
+        .report-links { width: 100%; }
 
         .report-btn {
             padding: 9px 12px;
             font-size: 12px;
         }
 
-        .section-header {
-            padding: 16px;
-        }
+        .section-header { padding: 16px; }
     }
 
     @media (max-width: 380px) {
-        .report-grid {
-            grid-template-columns: 1fr;
-        }
+        .report-grid { grid-template-columns: 1fr; }
     }
 
     /* PRINT */
@@ -310,28 +354,23 @@
             padding: 0 !important;
         }
 
-        .reports-page {
-            padding: 0;
-        }
-
-        body {
-            background: white !important;
-        }
+        .reports-page { padding: 0; }
+        body { background: white !important; }
 
         .report-card,
-        .report-section {
+        .report-section,
+        .type-section {
             box-shadow: none !important;
             border: 1px solid #ddd;
             break-inside: avoid;
         }
 
-        .report-grid {
+        .report-grid,
+        .type-grid {
             grid-template-columns: repeat(3, 1fr);
         }
 
-        .table-wrapper {
-            overflow: visible;
-        }
+        .table-wrapper { overflow: visible; }
 
         .report-table {
             min-width: 100%;
@@ -382,6 +421,67 @@
 
     </div>
 
+    {{-- GENUINE VS REPLACEMENT COMPARISON --}}
+    <div class="type-section">
+
+        <h3>Genuine vs. Replacement Sales Overview</h3>
+
+        <div class="type-grid">
+
+            <div class="type-card">
+                <h4>Genuine Parts</h4>
+
+                <div class="type-revenue">
+                    ₱{{ number_format($genuineRevenue, 2) }}
+                </div>
+
+                <p>{{ number_format($genuineQuantity) }} items sold</p>
+            </div>
+
+            <div class="type-card replacement">
+                <h4>Replacement Parts</h4>
+
+                <div class="type-revenue">
+                    ₱{{ number_format($replacementRevenue, 2) }}
+                </div>
+
+                <p>{{ number_format($replacementQuantity) }} items sold</p>
+            </div>
+
+        </div>
+
+        {{-- REVENUE COMPARISON BARS --}}
+        <div class="comparison-row">
+
+            <div class="comparison-label">
+                <strong>Genuine Parts</strong>
+                <span>₱{{ number_format($genuineRevenue, 2) }}</span>
+            </div>
+
+            <div class="bar-background">
+                <div class="bar-fill genuine-bar"
+                     style="width: {{ $genuineWidth }}%;">
+                </div>
+            </div>
+
+        </div>
+
+        <div class="comparison-row">
+
+            <div class="comparison-label">
+                <strong>Replacement Parts</strong>
+                <span>₱{{ number_format($replacementRevenue, 2) }}</span>
+            </div>
+
+            <div class="bar-background">
+                <div class="bar-fill replacement-bar"
+                     style="width: {{ $replacementWidth }}%;">
+                </div>
+            </div>
+
+        </div>
+
+    </div>
 
     {{-- REPORT NAVIGATION --}}
     <div class="report-toolbar">
@@ -413,7 +513,6 @@
         </div>
 
     </div>
-
 
     {{-- RECENT SALES --}}
     <div class="report-section">
@@ -495,7 +594,6 @@
         @endif
 
     </div>
-
 
     {{-- LOW STOCK PRODUCTS --}}
     <div class="report-section">

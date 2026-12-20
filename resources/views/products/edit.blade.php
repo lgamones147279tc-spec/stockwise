@@ -219,14 +219,55 @@
                 @enderror
             </div>
 
+            <!-- PRODUCT TYPE -->
+            <div class="form-group">
+                <label for="product_type">
+                    Product Type <span class="required">*</span>
+                </label>
+
+                <select
+                    name="product_type"
+                    id="product_type"
+                    class="form-control"
+                    required
+                >
+                    <option value="">Select Product Type</option>
+
+                    <option
+                        value="Genuine"
+                        {{ old('product_type', $product->product_type) == 'Genuine' ? 'selected' : '' }}
+                    >
+                        Genuine / Original
+                    </option>
+
+                    <option
+                        value="Replacement"
+                        {{ old('product_type', $product->product_type) == 'Replacement' ? 'selected' : '' }}
+                    >
+                        Replacement / Aftermarket
+                    </option>
+                </select>
+
+                <p class="form-note">
+                    Identify whether the motor part is genuine or an aftermarket replacement.
+                </p>
+
+                @error('product_type')
+                    <div class="error-text">{{ $message }}</div>
+                @enderror
+            </div>
+
             <!-- CATEGORY -->
             <div class="form-group">
-                <label for="category_id">Category</label>
+                <label for="category_id">
+                    Category <span class="required">*</span>
+                </label>
 
                 <select
                     name="category_id"
                     id="category_id"
                     class="form-control"
+                    required
                 >
                     <option value="">Select Category</option>
 
@@ -247,12 +288,15 @@
 
             <!-- SUPPLIER -->
             <div class="form-group">
-                <label for="supplier_id">Supplier</label>
+                <label for="supplier_id">
+                    Supplier <span class="required">*</span>
+                </label>
 
                 <select
                     name="supplier_id"
                     id="supplier_id"
                     class="form-control"
+                    required
                 >
                     <option value="">Select Supplier</option>
 

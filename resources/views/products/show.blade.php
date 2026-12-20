@@ -44,6 +44,26 @@
         font-weight: bold;
     }
 
+    /* PRODUCT TYPE BADGES */
+    .type-badge {
+        display: inline-block;
+        width: fit-content;
+        padding: 8px 14px;
+        border-radius: 20px;
+        font-size: 14px;
+        font-weight: bold;
+    }
+
+    .type-genuine {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .type-replacement {
+        background: #dbeafe;
+        color: #1e40af;
+    }
+
     .description-item {
         grid-column: span 2;
     }
@@ -104,6 +124,7 @@
 
     <div class="details-grid">
 
+        <!-- PRODUCT CODE -->
         <div class="detail-item">
             <span class="detail-label">Product Code</span>
             <span class="detail-value">
@@ -111,6 +132,7 @@
             </span>
         </div>
 
+        <!-- PRODUCT NAME -->
         <div class="detail-item">
             <span class="detail-label">Product Name</span>
             <span class="detail-value">
@@ -118,6 +140,24 @@
             </span>
         </div>
 
+        <!-- PRODUCT TYPE -->
+        <div class="detail-item">
+            <span class="detail-label">Product Type</span>
+
+            <span>
+                @if($product->product_type === 'Genuine')
+                    <span class="type-badge type-genuine">
+                        Genuine / Original
+                    </span>
+                @else
+                    <span class="type-badge type-replacement">
+                        Replacement / Aftermarket
+                    </span>
+                @endif
+            </span>
+        </div>
+
+        <!-- CATEGORY -->
         <div class="detail-item">
             <span class="detail-label">Category</span>
             <span class="detail-value">
@@ -125,6 +165,7 @@
             </span>
         </div>
 
+        <!-- SUPPLIER -->
         <div class="detail-item">
             <span class="detail-label">Supplier</span>
             <span class="detail-value">
@@ -132,6 +173,7 @@
             </span>
         </div>
 
+        <!-- PURCHASE PRICE -->
         <div class="detail-item">
             <span class="detail-label">Purchase Price</span>
             <span class="detail-value">
@@ -139,6 +181,7 @@
             </span>
         </div>
 
+        <!-- SELLING PRICE -->
         <div class="detail-item">
             <span class="detail-label">Selling Price</span>
             <span class="detail-value">
@@ -146,6 +189,7 @@
             </span>
         </div>
 
+        <!-- AVAILABLE STOCK -->
         <div class="detail-item">
             <span class="detail-label">Available Stock</span>
             <span class="detail-value">
@@ -153,6 +197,7 @@
             </span>
         </div>
 
+        <!-- MINIMUM STOCK -->
         <div class="detail-item">
             <span class="detail-label">Minimum Stock</span>
             <span class="detail-value">
@@ -160,6 +205,7 @@
             </span>
         </div>
 
+        <!-- DESCRIPTION -->
         <div class="detail-item description-item">
             <span class="detail-label">Description</span>
             <span class="detail-value">
