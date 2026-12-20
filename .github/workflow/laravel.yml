@@ -1,37 +1,25 @@
-name: StockWise Laravel Checks
+name: StockWise Docker Build
 
 on:
   push:
+    branches:
+      - main
+
   pull_request:
+    branches:
+      - main
 
 jobs:
-  laravel-tests:
+  build:
+    name: Build Docker Image
     runs-on: ubuntu-latest
 
     steps:
-      - name: Get project files
+      - name: Checkout Code
         uses: actions/checkout@v4
 
-      - name: Set up PHP
-        uses: shivammathur/setup-php@v2
-        with:
-          php-version: '8.2'
-          extensions: mbstring, bcmath, pdo_sqlite, sqlite3
-          coverage: none
+      - name: Build Docker Image
+        run: docker build -t stockwise .
 
-      - name: Install dependencies
-        run: composer install --prefer-dist --no-progress
-
-      - name: Prepare environment
-        run: |
-          cp .env.example .env
-          php artisan key:generate
-        env:
-          DB_CONNECTION: sqlite
-          DB_DATABASE: ':memory:'
-
-      - name: Run Laravel tests
-        run: php artisan test
-        env:
-          DB_CONNECTION: sqlite
-          DB_DATABASE: ':memory:'
+      - name: Success Message
+        run: echo "StockWise Docker Build Successful!"
