@@ -28,16 +28,17 @@
         min-width: 0;
     }
 
+    /* STOCKWISE BRAND COLORS */
     .dashboard-card.blue {
-        border-left-color: #3b82f6;
+        border-left-color: #1e3a5f;
     }
 
     .dashboard-card.purple {
-        border-left-color: #8b5cf6;
+        border-left-color: #f59e0b;
     }
 
     .dashboard-card.green {
-        border-left-color: #10b981;
+        border-left-color: #1e3a5f;
     }
 
     .dashboard-card.orange {
