@@ -6,6 +6,22 @@
 
 @section('content')
 
+@php
+    $currentStock = (int) $product->stock_quantity;
+    $minimumStock = (int) $product->minimum_stock;
+
+    if ($currentStock <= 0) {
+        $stockStatus = 'Out of Stock';
+        $stockClass = 'stock-out';
+    } elseif ($currentStock <= $minimumStock) {
+        $stockStatus = 'Low Stock';
+        $stockClass = 'stock-low';
+    } else {
+        $stockStatus = 'In Stock';
+        $stockClass = 'stock-available';
+    }
+@endphp
+
 <style>
     .details-container {
         max-width: 1100px;
@@ -16,14 +32,15 @@
     }
 
     .details-container h2 {
-        color: #1e293b;
+        color: #1e3a5f;
         font-size: 28px;
+        font-weight: bold;
         margin-bottom: 30px;
     }
 
     .details-grid {
         display: grid;
-        grid-template-columns: repeat(2, 1fr);
+        grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 28px 35px;
     }
 
@@ -31,17 +48,20 @@
         display: flex;
         flex-direction: column;
         gap: 7px;
+        min-width: 0;
     }
 
     .detail-label {
         color: #64748b;
-        font-size: 15px;
+        font-size: 14px;
+        font-weight: 500;
     }
 
     .detail-value {
         color: #1e293b;
-        font-size: 18px;
+        font-size: 17px;
         font-weight: bold;
+        overflow-wrap: anywhere;
     }
 
     /* PRODUCT TYPE BADGES */
@@ -50,7 +70,7 @@
         width: fit-content;
         padding: 8px 14px;
         border-radius: 20px;
-        font-size: 14px;
+        font-size: 13px;
         font-weight: bold;
     }
 
@@ -64,25 +84,64 @@
         color: #1e40af;
     }
 
+    /* STOCK STATUS */
+    .stock-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        width: fit-content;
+        padding: 8px 14px;
+        border-radius: 20px;
+        font-size: 13px;
+        font-weight: bold;
+    }
+
+    .stock-available {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .stock-low {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .stock-out {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+
+    .stock-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: currentColor;
+    }
+
     .description-item {
         grid-column: span 2;
     }
 
     .details-actions {
         display: flex;
-        gap: 8px;
+        gap: 10px;
         margin-top: 30px;
+        padding-top: 20px;
+        border-top: 1px solid #e2e8f0;
         flex-wrap: wrap;
     }
 
+    /* BUTTONS */
     .btn {
         display: inline-block;
-        padding: 14px 22px;
-        border-radius: 8px;
+        padding: 12px 22px;
+        border-radius: 7px;
         text-decoration: none;
-        font-size: 16px;
+        font-size: 14px;
+        font-weight: bold;
         border: none;
         cursor: pointer;
+        transition: .2s;
     }
 
     .btn-back {
@@ -90,36 +149,54 @@
         color: #334155;
     }
 
+    .btn-back:hover {
+        background: #cbd5e1;
+        color: #1e293b;
+    }
+
     .btn-edit {
         background: #1e3a5f;
-        color: white;
+        color: #fff;
     }
 
     .btn-edit:hover {
-        background: #f59e0b;
+        background: #34577f;
+        color: #fff;
     }
 
-    .btn-back:hover {
-        background: #cbd5e1;
-    }
-
+    /* RESPONSIVE */
     @media (max-width: 600px) {
+        .details-container {
+            padding: 20px;
+        }
+
+        .details-container h2 {
+            font-size: 23px;
+        }
+
         .details-grid {
             grid-template-columns: 1fr;
+            gap: 22px;
         }
 
         .description-item {
             grid-column: span 1;
         }
 
-        .details-container {
-            padding: 20px;
+        .details-actions {
+            flex-direction: column;
+        }
+
+        .btn {
+            text-align: center;
+            width: 100%;
         }
     }
 </style>
 
 <div class="details-container">
 
+    <!-- PRODUCT TITLE -->
     <h2>{{ $product->product_name }}</h2>
 
     <div class="details-grid">
@@ -144,17 +221,15 @@
         <div class="detail-item">
             <span class="detail-label">Product Type</span>
 
-            <span>
-                @if($product->product_type === 'Genuine')
-                    <span class="type-badge type-genuine">
-                        Genuine / Original
-                    </span>
-                @else
-                    <span class="type-badge type-replacement">
-                        Replacement / Aftermarket
-                    </span>
-                @endif
-            </span>
+            @if($product->product_type === 'Genuine')
+                <span class="type-badge type-genuine">
+                    Genuine / Original
+                </span>
+            @else
+                <span class="type-badge type-replacement">
+                    Replacement / Aftermarket
+                </span>
+            @endif
         </div>
 
         <!-- CATEGORY -->
@@ -192,8 +267,14 @@
         <!-- AVAILABLE STOCK -->
         <div class="detail-item">
             <span class="detail-label">Available Stock</span>
+
             <span class="detail-value">
-                {{ $product->stock_quantity }}
+                {{ $currentStock }} units
+            </span>
+
+            <span class="stock-badge {{ $stockClass }}">
+                <span class="stock-dot"></span>
+                {{ $stockStatus }}
             </span>
         </div>
 
@@ -201,7 +282,7 @@
         <div class="detail-item">
             <span class="detail-label">Minimum Stock</span>
             <span class="detail-value">
-                {{ $product->minimum_stock }}
+                {{ $minimumStock }} units
             </span>
         </div>
 
@@ -215,14 +296,16 @@
 
     </div>
 
+    <!-- ACTION BUTTONS -->
     <div class="details-actions">
 
-        <a href="{{ route('products.index') }}" class="btn btn-back">
+        <a href="{{ route('products.index') }}"
+           class="btn btn-back">
             Back
         </a>
 
         {{-- ADMIN ONLY: EDIT PRODUCT --}}
-        @if(auth()->user()->role === 'admin')
+        @if(auth()->user()?->role === 'admin')
             <a href="{{ route('products.edit', $product->id) }}"
                class="btn btn-edit">
                 Edit Product
