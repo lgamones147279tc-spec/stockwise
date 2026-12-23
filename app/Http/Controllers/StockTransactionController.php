@@ -12,23 +12,29 @@ use Illuminate\Validation\ValidationException;
 class StockTransactionController extends Controller
 {
     // ==========================================
-    // STOCK HISTORY
+    // STOCK MANAGEMENT AND STOCK HISTORY
     // ==========================================
     public function index()
     {
+        // Get transaction history
         $transactions = StockTransaction::with(['product', 'user'])
             ->latest()
             ->paginate(10);
 
+        // Get low stock products
         $lowStockProducts = Product::whereColumn(
             'stock_quantity',
             '<=',
             'minimum_stock'
         )->get();
 
+        // Get all products for the Stock Management table
+        $products = Product::orderBy('product_name')->get();
+
         return view('stock-transactions.index', compact(
             'transactions',
-            'lowStockProducts'
+            'lowStockProducts',
+            'products'
         ));
     }
 
@@ -62,6 +68,7 @@ class StockTransactionController extends Controller
             $minimumStock = (int) ($product->minimum_stock ?? 0);
             $currentStock = (int) ($product->stock_quantity ?? 0);
 
+            // Target stock is twice the minimum stock
             $targetStock = max(1, $minimumStock * 2);
 
             $suggestedQuantity = max(
@@ -92,6 +99,7 @@ class StockTransactionController extends Controller
 
         DB::transaction(function () use ($validated) {
 
+            // Lock product record to prevent simultaneous stock conflicts
             $product = Product::where('id', $validated['product_id'])
                 ->lockForUpdate()
                 ->firstOrFail();
@@ -99,29 +107,41 @@ class StockTransactionController extends Controller
             $quantity = (int) $validated['quantity'];
             $type = $validated['transaction_type'];
 
+            // STOCK IN
             if ($type === 'stock_in') {
 
                 $product->stock_quantity += $quantity;
 
-            } elseif ($type === 'stock_out') {
+            }
+
+            // STOCK OUT
+            elseif ($type === 'stock_out') {
 
                 if ($product->stock_quantity < $quantity) {
+
                     throw ValidationException::withMessages([
                         'quantity' => 'Insufficient stock. Available stock: '
                             . $product->stock_quantity,
                     ]);
+
                 }
 
                 $product->stock_quantity -= $quantity;
 
-            } elseif ($type === 'adjustment') {
-
-                // Adjustment means setting the actual counted stock.
-                $product->stock_quantity = $quantity;
             }
 
+            // STOCK ADJUSTMENT
+            elseif ($type === 'adjustment') {
+
+                // Adjustment means setting the actual counted stock
+                $product->stock_quantity = $quantity;
+
+            }
+
+            // Save updated product quantity
             $product->save();
 
+            // Record transaction history
             StockTransaction::create([
                 'product_id' => $product->id,
                 'user_id' => Auth::id(),
@@ -179,6 +199,7 @@ class StockTransactionController extends Controller
             } else {
 
                 $product->stock_status = 'Reorder Point';
+
             }
         }
 
