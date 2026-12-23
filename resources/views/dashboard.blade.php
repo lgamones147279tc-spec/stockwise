@@ -72,6 +72,71 @@
         margin-bottom: 25px;
     }
 
+    /* QUICK ACTIONS */
+    .quick-actions {
+        background: #ffffff;
+        padding: 24px;
+        border-radius: 12px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+        margin-bottom: 25px;
+    }
+
+    .quick-actions h3 {
+        color: #1e293b;
+        font-size: 18px;
+        font-weight: bold;
+        margin-bottom: 18px;
+    }
+
+    .quick-action-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 15px;
+    }
+
+    .quick-action-link {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+        padding: 16px;
+        border: 1px solid #e2e8f0;
+        border-radius: 9px;
+        text-decoration: none;
+        transition: .2s ease;
+        min-width: 0;
+    }
+
+    .quick-action-link:hover {
+        border-color: #1e3a5f;
+        background: #f8fafc;
+        transform: translateY(-2px);
+    }
+
+    .quick-action-icon {
+        width: 42px;
+        height: 42px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        background: #e8f0ff;
+        color: #1e3a5f;
+        border-radius: 9px;
+        font-size: 20px;
+    }
+
+    .quick-action-text strong {
+        display: block;
+        color: #1e3a5f;
+        font-size: 14px;
+        margin-bottom: 4px;
+    }
+
+    .quick-action-text span {
+        color: #94a3b8;
+        font-size: 12px;
+    }
+
     /* CONTENT PANELS */
     .dashboard-panels {
         display: grid;
@@ -198,11 +263,19 @@
             grid-template-columns: 1fr;
         }
 
+        .quick-action-grid {
+            grid-template-columns: 1fr;
+        }
+
         .dashboard-card {
             padding: 20px;
         }
 
         .dashboard-panel {
+            padding: 18px;
+        }
+
+        .quick-actions {
             padding: 18px;
         }
 
@@ -281,6 +354,54 @@
             <p class="card-description">
                 Current inventory value based on purchase prices
             </p>
+        </div>
+
+    </section>
+
+
+    {{-- QUICK ACTIONS --}}
+    <section class="quick-actions">
+
+        <h3>Quick Actions</h3>
+
+        <div class="quick-action-grid">
+
+            {{-- REPORTS --}}
+            <a href="{{ route('reports.index') }}" class="quick-action-link">
+                <div class="quick-action-icon">
+                    📊
+                </div>
+
+                <div class="quick-action-text">
+                    <strong>View Reports</strong>
+                    <span>Check inventory and sales reports</span>
+                </div>
+            </a>
+
+            {{-- PRODUCTS --}}
+            <a href="{{ route('products.index') }}" class="quick-action-link">
+                <div class="quick-action-icon">
+                    📦
+                </div>
+
+                <div class="quick-action-text">
+                    <strong>View Products</strong>
+                    <span>Manage your inventory products</span>
+                </div>
+            </a>
+
+            {{-- SALES --}}
+            <a href="{{ route('sales.index') }}" class="quick-action-link">
+                <div class="quick-action-icon">
+                    🧾
+                </div>
+
+                <div class="quick-action-text">
+                    <strong>View Sales</strong>
+                    <span>Review recorded sales transactions</span>
+                </div>
+            </a>
+
         </div>
 
     </section>
@@ -419,6 +540,7 @@
         </div>
 
     </section>
+
 
     {{-- FOOTER --}}
     <div style="text-align:center; color:#94a3b8; font-size:12px; padding:25px 0 10px;">
